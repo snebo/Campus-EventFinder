@@ -1,24 +1,37 @@
 import { Component, computed, input, output } from '@angular/core';
 
 import { EventSummary } from '../../../shared/models/event.model';
-import { EventBadgeComponent } from '../../../shared/ui/event-badge/event-badge.component';
-import { EventMetaRowComponent } from '../../../shared/ui/event-meta-row/event-meta-row.component';
-import { TextLinkComponent } from '../../../shared/ui/text-link/text-link.component';
+import {
+  formatScheduleDetailLine,
+  formatScheduleShortDate,
+} from '../../../shared/utils/event-display.util';
+import { ImagePlaceholderComponent } from '../../../shared/ui/image-placeholder/image-placeholder.component';
+
+export type ScheduleCardTab = 'rsvpd' | 'saved' | 'history';
 
 @Component({
   selector: 'app-event-schedule-card',
-  imports: [EventBadgeComponent, EventMetaRowComponent, TextLinkComponent],
+  imports: [ImagePlaceholderComponent],
   templateUrl: './event-schedule-card.component.html',
   styleUrl: './event-schedule-card.component.scss',
 })
 export class EventScheduleCardComponent {
   event = input.required<EventSummary>();
+  scheduleTab = input<ScheduleCardTab>('rsvpd');
 
-  viewDetailsClick = output<string>();
+  cancelRsvp = output<string>();
+  removeSaved = output<string>();
 
-  statusLabel = computed(() => (this.event().rsvpStatus === 'rsvpd' ? "RSVP'D" : 'SAVED'));
+  protected readonly shortDateLabel = computed(() => formatScheduleShortDate(this.event()));
+  protected readonly detailLine = computed(() => formatScheduleDetailLine(this.event()));
+  protected readonly showCancelRsvp = computed(() => this.scheduleTab() === 'rsvpd');
+  protected readonly showRemoveSaved = computed(() => this.scheduleTab() === 'saved');
 
-  onViewDetails(): void {
-    this.viewDetailsClick.emit(this.event().id);
+  onCancelRsvp(): void {
+    this.cancelRsvp.emit(this.event().id);
+  }
+
+  onRemoveSaved(): void {
+    this.removeSaved.emit(this.event().id);
   }
 }

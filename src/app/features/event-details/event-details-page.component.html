@@ -1,38 +1,102 @@
-<div class="p-4">
-  <app-icon-button icon="ArrowLeft" ariaLabel="Go back" (clicked)="onBack()" />
-</div>
-
 @if (loaded()) {
   @if (event(); as ev) {
-    <article class="flex flex-col gap-4 px-4 pb-4">
-      @if (ev.imageUrl; as imageUrl) {
-        <img [src]="imageUrl" alt="" class="aspect-video w-full rounded-card object-cover" />
-      } @else {
-        <app-image-placeholder aspectRatio="16/9" />
-      }
+    <article class="flex flex-col gap-6 pb-8">
+      <div class="relative">
+        @if (ev.imageUrl; as imageUrl) {
+          <img [src]="imageUrl" alt="" class="aspect-[4/3] w-full object-cover" />
+        } @else {
+          <app-image-placeholder aspectRatio="4/3" />
+        }
 
-      <h1 class="text-heading-1 text-text-primary">{{ ev.title }}</h1>
-
-      <div class="flex flex-col gap-2">
-        @if (ev.dateLabel; as dateLabel) {
-          <app-event-meta-row icon="Calendar" [text]="dateLabel" />
-        }
-        @if (ev.timeLabel; as timeLabel) {
-          <app-event-meta-row icon="Clock" [text]="timeLabel" />
-        }
-        @if (ev.location; as location) {
-          <app-event-meta-row icon="MapPin" [text]="location" />
-        }
+        <div class="absolute left-4 top-4">
+          <app-icon-button icon="ArrowLeft" ariaLabel="Go back" variant="default" (clicked)="onBack()" />
+        </div>
       </div>
 
-      <p class="text-input text-text-secondary">{{ ev.description }}</p>
+      <div class="flex flex-col gap-4 px-4">
+        <app-event-badge variant="neutral" [label]="categoryLabel()" />
 
-      <div class="mt-2 flex items-center gap-3">
-        <app-button class="flex-1" [label]="registerLabel()" (clicked)="onToggleRsvp()" />
-        <app-bookmark-button [saved]="!!ev.isBookmarked" (toggle)="onToggleBookmark()" />
+        <h1 class="text-heading-1 text-text-primary">{{ ev.title }}</h1>
+
+        <div class="flex flex-col gap-2">
+          @if (ev.organizer; as organizer) {
+            <app-event-meta-row icon="User" [text]="'Organizer: ' + organizer" />
+          }
+          @if (dateTimeLabel()) {
+            <app-event-meta-row icon="Calendar" [text]="dateTimeLabel()!" />
+          }
+          @if (ev.location; as location) {
+            <app-event-meta-row icon="MapPin" [text]="location" />
+          }
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-none border border-border-default bg-surface px-3 py-1.5 text-xs text-text-primary">
+            <lucide-icon name="CircleCheck" [size]="14" />
+            Registration Status: {{ registrationStatus() }}
+          </span>
+          @if (ev.attendanceCount != null) {
+            <span class="inline-flex items-center gap-1.5 rounded-none border border-border-default bg-surface px-3 py-1.5 text-xs text-text-primary">
+              <lucide-icon name="Users" [size]="14" />
+              Attendance: {{ ev.attendanceCount }}
+            </span>
+          }
+        </div>
+
+        <section class="flex flex-col gap-2">
+          <h2 class="text-label uppercase text-text-primary">About the event</h2>
+          <p class="text-input text-text-secondary">{{ ev.description }}</p>
+        </section>
+
+        <app-button [label]="rsvpLabel()" (clicked)="onToggleRsvp()" />
+
+        <div class="grid grid-cols-3 gap-2">
+          <app-button label="Add to Cal" variant="outline" [fullWidth]="true" icon="CalendarPlus" />
+          <app-button label="Share" variant="outline" [fullWidth]="true" icon="Share2" />
+          <app-button
+            [label]="ev.isBookmarked ? 'Saved' : 'Save Event'"
+            variant="outline"
+            [fullWidth]="true"
+            [icon]="ev.isBookmarked ? 'BookmarkCheck' : 'Bookmark'"
+            (clicked)="onToggleBookmark()"
+          />
+        </div>
+
+        <section class="flex flex-col gap-3">
+          <h2 class="text-label uppercase text-text-primary">Location</h2>
+          <div class="relative flex aspect-[16/9] items-center justify-center rounded-card bg-image-placeholder-bg">
+            <lucide-icon name="MapPin" [size]="32" class="text-text-primary" />
+          </div>
+          @if (ev.location) {
+            <app-text-link
+              label="Open in Google Maps"
+              icon="ExternalLink"
+              iconPosition="right"
+              [comingSoon]="true"
+              comingSoonText="Google Maps integration coming soon"
+            />
+          }
+        </section>
+
+        @if (relatedEvents().length) {
+          <section class="flex flex-col gap-3">
+            <h2 class="text-label uppercase text-text-primary">Related events</h2>
+            <div class="flex gap-4 overflow-x-auto pb-1">
+              @for (related of relatedEvents(); track related.id) {
+                <app-related-event-card [event]="related" (clicked)="onOpenRelated($event)" />
+              }
+            </div>
+          </section>
+        }
       </div>
     </article>
   } @else {
     <p class="p-6 text-center text-text-secondary" data-testid="event-not-found">Event not found</p>
   }
 }
+
+<app-rsvp-success-modal
+  [open]="showRsvpSuccessModal()"
+  (closed)="onCloseRsvpSuccessModal()"
+  (addToCalendar)="onCloseRsvpSuccessModal()"
+/>

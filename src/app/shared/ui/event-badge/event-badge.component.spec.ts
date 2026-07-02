@@ -25,7 +25,7 @@ describe('EventBadgeComponent', () => {
     expect(badge().textContent?.trim()).toBe('ACADEMIC');
     expect(badge().classList.contains('bg-badge-bg-neutral')).toBe(true);
     expect(badge().classList.contains('text-text-primary')).toBe(true);
-    expect(badge().classList.contains('rounded-badge')).toBe(true);
+    expect(badge().classList.contains('rounded-none')).toBe(true);
   });
 
   it('renders status variant as the inverse (dark bg, light text)', () => {

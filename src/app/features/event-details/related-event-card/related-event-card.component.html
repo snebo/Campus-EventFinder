@@ -1,0 +1,15 @@
+<button
+  type="button"
+  class="flex w-[200px] shrink-0 flex-col gap-2 text-left"
+  (click)="onClick()"
+>
+  <div class="overflow-hidden rounded-thumb border border-border-default">
+    @if (event().imageUrl; as imageUrl) {
+      <img [src]="imageUrl" [alt]="event().title" class="aspect-square w-full object-cover" />
+    } @else {
+      <app-image-placeholder aspectRatio="1/1" />
+    }
+  </div>
+  <p class="text-sm font-semibold text-text-primary">{{ event().title }}</p>
+  <p class="text-xs text-text-secondary">{{ formatWhen(event()) }}</p>
+</button>

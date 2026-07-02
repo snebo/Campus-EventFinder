@@ -48,7 +48,7 @@ module.exports = {
         tooltip: '8px',
         badge: '12px', // AuthIconBadgeComponent corner radius
         card: '12px', // event card corners (featured, search-result, schedule cards)
-        chip: '999px', // fully-rounded pill chips
+        chip: '0px', // square filter chips
         thumb: '8px', // small square thumbnails (EventCardCompactComponent)
       },
       spacing: {

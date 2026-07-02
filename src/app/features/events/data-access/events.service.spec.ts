@@ -174,17 +174,22 @@ describe('EventsService', () => {
   });
 
   describe('getScheduleEvents', () => {
-    it('groups future rsvpd events by dateLabel, chronologically, excluding past', () => {
+    it('groups future rsvpd events by month, chronologically, excluding past', () => {
       const groups = sync(service.getScheduleEvents('rsvpd'));
-      expect(groups.map((g) => g.dateLabel)).toEqual(['JAN 10', 'FEB 20']);
+      expect(groups.map((g) => g.dateLabel)).toEqual(['JANUARY', 'FEBRUARY']);
       expect(groups[0].events.map((e) => e.id)).toEqual(['evt-a', 'evt-c']);
       expect(groups[1].events.map((e) => e.id)).toEqual(['evt-b']);
     });
 
     it('returns saved events for the saved tab', () => {
       const groups = sync(service.getScheduleEvents('saved'));
-      expect(groups.map((g) => g.dateLabel)).toEqual(['JAN 10']);
+      expect(groups.map((g) => g.dateLabel)).toEqual(['JANUARY']);
       expect(groups[0].events.map((e) => e.id)).toEqual(['evt-a']);
+    });
+
+    it('returns past rsvpd events for the history tab', () => {
+      const groups = sync(service.getScheduleEvents('history'));
+      expect(groups.flatMap((group) => group.events.map((event) => event.id))).toEqual(['evt-past']);
     });
 
     it('returns [] for a user with no upcoming events in that list', () => {
@@ -200,7 +205,7 @@ describe('EventsService', () => {
       service.toggleBookmark('evt-b');
 
       expect(sync(service.getEvents()).find((e) => e.id === 'evt-b')!.isBookmarked).toBe(true);
-      expect(sync(service.getScheduleEvents('saved')).map((g) => g.dateLabel)).toEqual(['JAN 10', 'FEB 20']);
+      expect(sync(service.getScheduleEvents('saved')).map((g) => g.dateLabel)).toEqual(['JANUARY', 'FEBRUARY']);
 
       service.toggleBookmark('evt-b');
       expect(sync(service.getEvents()).find((e) => e.id === 'evt-b')!.isBookmarked).toBe(false);

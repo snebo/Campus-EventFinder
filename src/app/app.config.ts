@@ -31,6 +31,13 @@ import {
   ChevronRight,
   ArrowRight,
   ImagePlus,
+  TrendingUp,
+  Check,
+  CircleCheck,
+  Users,
+  CalendarPlus,
+  Share2,
+  ExternalLink,
 } from 'lucide-angular';
 
 import { routes } from './app.routes';
@@ -66,6 +73,13 @@ export const appConfig: ApplicationConfig = {
         ChevronRight,
         ArrowRight,
         ImagePlus,
+        TrendingUp,
+        Check,
+        CircleCheck,
+        Users,
+        CalendarPlus,
+        Share2,
+        ExternalLink,
       }),
     ),
   ],

@@ -27,7 +27,10 @@
       "timeLabel": "10:00 AM - 2:00 PM",
       "location": "Faculty of Science Auditorium",
       "date": "2026-11-15",
-      "description": "A full-day symposium featuring student research, keynote speakers from the tech industry, and hands-on workshops. Open to all faculties."
+      "description": "A full-day symposium featuring student research, keynote speakers from the tech industry, and hands-on workshops. Open to all faculties.",
+      "organizer": "Faculty of Science",
+      "attendanceCount": 120,
+      "registrationOpen": true
     },
     {
       "id": "evt-02",

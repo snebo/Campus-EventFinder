@@ -101,16 +101,35 @@ export class EventsService {
     });
   }
 
-  getScheduleEvents(tab: 'rsvpd' | 'saved'): Observable<ScheduleGroup[]> {
+  getScheduleEvents(tab: 'rsvpd' | 'saved' | 'history'): Observable<ScheduleGroup[]> {
     return this.read(() => {
-      const ids = new Set(this.currentUserEvents()[tab]);
+      const listKey = tab === 'history' ? 'rsvpd' : tab;
+      const ids = new Set(this.currentUserEvents()[listKey]);
       const today = this.todayIso();
 
-      const events = this.sortByDateAsc(
-        this.allWithUserState().filter((event) => ids.has(event.id) && this.isOnOrAfter(event, today)),
-      );
+      let events = this.allWithUserState().filter((event) => ids.has(event.id));
 
-      return this.groupByDateLabel(events);
+      if (tab === 'history') {
+        events = this.sortByDateDesc(events.filter((event) => !this.isOnOrAfter(event, today)));
+      } else {
+        events = this.sortByDateAsc(events.filter((event) => this.isOnOrAfter(event, today)));
+      }
+
+      return this.groupByMonth(events);
+    });
+  }
+
+  getRelatedEvents(excludeId: string, category?: string, limit = 4): Observable<EventSummary[]> {
+    return this.read(() => {
+      const today = this.todayIso();
+      return this.sortByDateAsc(
+        this.allWithUserState().filter(
+          (event) =>
+            event.id !== excludeId &&
+            this.isOnOrAfter(event, today) &&
+            (!category || event.category === category),
+        ),
+      ).slice(0, limit);
     });
   }
 
@@ -213,6 +232,34 @@ export class EventsService {
 
   private sortByDateAsc<T extends EventSummary>(events: T[]): T[] {
     return [...events].sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
+  }
+
+  private sortByDateDesc<T extends EventSummary>(events: T[]): T[] {
+    return [...events].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+  }
+
+  private groupByMonth(events: EventSummary[]): ScheduleGroup[] {
+    const groups: ScheduleGroup[] = [];
+
+    for (const event of events) {
+      const label = this.monthLabel(event.date);
+      const last = groups.at(-1);
+      if (last && last.dateLabel === label) {
+        last.events.push(event);
+      } else {
+        groups.push({ dateLabel: label, events: [event] });
+      }
+    }
+
+    return groups;
+  }
+
+  private monthLabel(isoDate?: string): string {
+    if (!isoDate) {
+      return 'UNKNOWN';
+    }
+
+    return new Date(`${isoDate}T12:00:00`).toLocaleDateString('en-US', { month: 'long' }).toUpperCase();
   }
 
   private groupByDateLabel(events: EventSummary[]): ScheduleGroup[] {

@@ -30,7 +30,7 @@ describe('ChipComponent', () => {
 
   it('always uses the fully-rounded chip radius', () => {
     render('select');
-    expect(root().classList.contains('rounded-chip')).toBe(true);
+    expect(root().classList.contains('rounded-none')).toBe(true);
   });
 
   describe('variant="select"', () => {
