@@ -14,6 +14,9 @@ export interface EventSummary {
   status?: 'draft' | 'published' | 'archived';
   createdAt?: Date;
   updatedAt?: Date;
+  organizer?: string;
+  attendanceCount?: number;
+  registrationOpen?: boolean;
   isBookmarked?: boolean;
   rsvpStatus?: 'rsvpd' | 'saved';
 }

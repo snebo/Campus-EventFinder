@@ -14,23 +14,16 @@ describe('DateGroupHeaderComponent', () => {
     fixture = TestBed.createComponent(DateGroupHeaderComponent);
   });
 
-  function heading(): HTMLElement {
-    return fixture.debugElement.query(By.css('h3')).nativeElement as HTMLElement;
+  function label(): HTMLElement {
+    return fixture.debugElement.query(By.css('span')).nativeElement as HTMLElement;
   }
 
-  it('renders the label with a bottom-border divider beneath it', () => {
-    fixture.componentRef.setInput('label', 'OCT 24');
+  it('renders the month label with a trailing divider line', () => {
+    fixture.componentRef.setInput('label', 'JUNE');
     fixture.detectChanges();
 
-    expect(heading().textContent?.trim()).toBe('OCT 24');
-    expect(heading().classList.contains('border-b')).toBe(true);
-    expect(heading().classList.contains('uppercase')).toBe(true);
-  });
-
-  it('renders a longer label without layout assumptions', () => {
-    fixture.componentRef.setInput('label', 'NOVEMBER 15, 2026');
-    fixture.detectChanges();
-
-    expect(heading().textContent?.trim()).toBe('NOVEMBER 15, 2026');
+    expect(label().textContent?.trim()).toBe('JUNE');
+    expect(label().classList.contains('uppercase')).toBe(true);
+    expect(fixture.debugElement.query(By.css('div.h-px'))).toBeTruthy();
   });
 });

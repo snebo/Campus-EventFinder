@@ -19,6 +19,6 @@ export class EventBadgeComponent {
 
   badgeClasses = computed(
     () =>
-      'inline-block whitespace-nowrap rounded-badge px-2 py-0.5 text-label uppercase ' + VARIANT_CLASSES[this.variant()],
+      'inline-block whitespace-nowrap border rounded-none px-2 py-0.5 text-label uppercase ' + VARIANT_CLASSES[this.variant()],
   );
 }

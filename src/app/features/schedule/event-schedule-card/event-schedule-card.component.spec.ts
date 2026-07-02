@@ -1,16 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { Clock, LucideAngularModule, MapPin, X } from 'lucide-angular';
+import { Image, LucideAngularModule } from 'lucide-angular';
 
 import { EventSummary } from '../../../shared/models/event.model';
 import { EventScheduleCardComponent } from './event-schedule-card.component';
 
 const EVENT: EventSummary = {
   id: 'evt-01',
-  title: 'Annual Tech Symposium',
-  timeLabel: '10:00 AM - 2:00 PM',
-  location: 'Hall A',
+  title: 'Architecture Biennial',
+  date: '2026-06-12',
+  dateLabel: 'JUN 12',
+  timeLabel: '6:00 PM - 8:00 PM',
+  location: 'Metropolis Hall',
   rsvpStatus: 'rsvpd',
 };
 
@@ -20,7 +22,7 @@ describe('EventScheduleCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EventScheduleCardComponent, LucideAngularModule.pick({ Clock, MapPin, X })],
+      imports: [EventScheduleCardComponent, LucideAngularModule.pick({ Image })],
       providers: [provideRouter([])],
     }).compileComponents();
 
@@ -28,37 +30,33 @@ describe('EventScheduleCardComponent', () => {
     component = fixture.componentInstance;
   });
 
-  function render(event: EventSummary): void {
+  function render(event: EventSummary, scheduleTab: 'rsvpd' | 'saved' | 'history' = 'rsvpd'): void {
     fixture.componentRef.setInput('event', event);
+    fixture.componentRef.setInput('scheduleTab', scheduleTab);
     fixture.detectChanges();
   }
 
-  function badgeText(): string {
-    return (fixture.debugElement.query(By.css('app-event-badge')).nativeElement as HTMLElement).textContent!.trim();
-  }
-
-  it('renders title, two meta rows, and a RSVP\'D status badge for rsvpd', () => {
+  it('renders title, image date badge, location/time line, and cancel RSVP on the rsvpd tab', () => {
     render(EVENT);
     expect((fixture.debugElement.query(By.css('h3')).nativeElement as HTMLElement).textContent?.trim()).toBe(
-      'Annual Tech Symposium',
+      'Architecture Biennial',
     );
-    const rows = fixture.debugElement.queryAll(By.css('app-event-meta-row'));
-    expect(rows[0].query(By.css('lucide-icon')).componentInstance.name).toBe('Clock');
-    expect(rows[1].query(By.css('lucide-icon')).componentInstance.name).toBe('MapPin');
-    expect(badgeText()).toBe("RSVP'D");
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('JUN 12');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Metropolis Hall • 18:00');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Cancel RSVP');
   });
 
-  it('renders a SAVED status badge for saved', () => {
-    render({ ...EVENT, rsvpStatus: 'saved' });
-    expect(badgeText()).toBe('SAVED');
+  it('shows remove saved on the saved tab', () => {
+    render({ ...EVENT, rsvpStatus: 'saved' }, 'saved');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Remove saved');
   });
 
-  it('emits viewDetailsClick with the event id when View Details is clicked', () => {
+  it('emits cancelRsvp with the event id', () => {
     render(EVENT);
     let emitted: string | null = null;
-    component.viewDetailsClick.subscribe((id) => (emitted = id));
+    component.cancelRsvp.subscribe((id) => (emitted = id));
 
-    (fixture.debugElement.query(By.css('app-text-link a')).nativeElement as HTMLElement).click();
+    (fixture.debugElement.query(By.css('button')).nativeElement as HTMLElement).click();
     expect(emitted).toBe('evt-01');
   });
 });

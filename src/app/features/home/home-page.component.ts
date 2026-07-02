@@ -1,61 +1,92 @@
 import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
 
-import { EVENT_CATEGORIES, EventCategory } from '../../shared/models/categories.const';
+import { HOME_FILTER_CHIPS, HomeFilterId } from '../../shared/models/home-filters.const';
 import { EventSummary, TrendingDetails } from '../../shared/models/event.model';
-import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
-import { SearchBarComponent } from '../../shared/ui/search-bar/search-bar.component';
 import { ChipComponent } from '../../shared/ui/chip/chip.component';
-import { AuthService } from '../auth/data-access/auth.service';
+import { RsvpSuccessModalComponent } from '../../shared/ui/rsvp-success-modal/rsvp-success-modal.component';
+import { SearchBarComponent } from '../../shared/ui/search-bar/search-bar.component';
 import { EventsService } from '../events/data-access/events.service';
-import { EventCardFeaturedComponent } from './event-card-featured/event-card-featured.component';
-import { TrendingCardComponent } from './trending-card/trending-card.component';
+import { HomeEventCardComponent } from './home-event-card/home-event-card.component';
 
 @Component({
   selector: 'app-home-page',
   imports: [
-    PageHeaderComponent,
     SearchBarComponent,
     ChipComponent,
-    EventCardFeaturedComponent,
-    TrendingCardComponent,
+    HomeEventCardComponent,
+    RsvpSuccessModalComponent,
+    LucideAngularModule,
   ],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomePageComponent implements OnInit {
-  private readonly authService = inject(AuthService);
   private readonly eventsService = inject(EventsService);
   private readonly router = inject(Router);
 
-  protected readonly categories = EVENT_CATEGORIES;
-  protected readonly userName = this.authService.getSession()?.user.fullName ?? '';
+  protected readonly filterChips = HOME_FILTER_CHIPS;
 
-  protected readonly activeCategory = signal<string | 'all'>('all');
+  protected readonly activeFilter = signal<HomeFilterId>('today');
   protected readonly upcomingEvents = signal<EventSummary[]>([]);
   protected readonly trendingEvents = signal<TrendingDetails[]>([]);
+  protected readonly showRsvpSuccessModal = signal(false);
 
   ngOnInit(): void {
-    this.eventsService.getUpcomingEvents(8).subscribe((events) => this.upcomingEvents.set(events));
-    this.eventsService.getTrendingEvents(5).subscribe((trending) => this.trendingEvents.set(trending));
+    this.loadEvents();
   }
 
   onSearchSubmit(query: string): void {
     void this.router.navigate(['/search'], { queryParams: { q: query || null } });
   }
 
-  onSelectAll(): void {
-    this.activeCategory.set('all');
-    void this.router.navigate(['/search']);
+  onSelectFilter(filterId: HomeFilterId): void {
+    this.activeFilter.set(filterId);
+    const chip = HOME_FILTER_CHIPS.find((entry) => entry.id === filterId);
+    if (!chip) {
+      return;
+    }
+
+    const queryParams: Record<string, string | null> = {
+      date: chip.date ?? null,
+      category: chip.category ?? null,
+    };
+    void this.router.navigate(['/search'], { queryParams });
   }
 
-  onSelectCategory(category: string): void {
-    this.activeCategory.set(category);
-    void this.router.navigate(['/search'], { queryParams: { category } });
-  }
-
-  onLearnMore(id: string): void {
+  onOpenEvent(id: string): void {
     void this.router.navigate(['/events', id]);
+  }
+
+  onRsvp(id: string): void {
+    const event = [...this.trendingEvents(), ...this.upcomingEvents()].find((entry) => entry.id === id);
+    const wasRsvpd = event?.rsvpStatus === 'rsvpd';
+
+    this.eventsService.toggleRsvp(id);
+    this.loadEvents();
+
+    if (!wasRsvpd) {
+      this.showRsvpSuccessModal.set(true);
+    }
+  }
+
+  onBookmarkToggle(id: string): void {
+    this.eventsService.toggleBookmark(id);
+    this.loadEvents();
+  }
+
+  onCloseRsvpSuccessModal(): void {
+    this.showRsvpSuccessModal.set(false);
+  }
+
+  onAddToCalendar(): void {
+    this.showRsvpSuccessModal.set(false);
+  }
+
+  private loadEvents(): void {
+    this.eventsService.getTrendingEvents(6).subscribe((trending) => this.trendingEvents.set(trending));
+    this.eventsService.getUpcomingEvents(6).subscribe((events) => this.upcomingEvents.set(events));
   }
 }

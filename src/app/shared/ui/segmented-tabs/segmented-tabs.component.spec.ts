@@ -4,8 +4,9 @@ import { By } from '@angular/platform-browser';
 import { SegmentedTab, SegmentedTabsComponent } from './segmented-tabs.component';
 
 const TABS: SegmentedTab[] = [
-  { label: "RSVP'D", value: 'rsvpd' },
+  { label: 'RSVP', value: 'rsvpd' },
   { label: 'SAVED', value: 'saved' },
+  { label: 'HISTORY', value: 'history' },
 ];
 
 describe('SegmentedTabsComponent', () => {
@@ -33,7 +34,7 @@ describe('SegmentedTabsComponent', () => {
 
   it('renders one segment per tab with its label', () => {
     render('rsvpd');
-    expect(tabs().map((t) => (t.nativeElement as HTMLElement).textContent?.trim())).toEqual(["RSVP'D", 'SAVED']);
+    expect(tabs().map((t) => (t.nativeElement as HTMLElement).textContent?.trim())).toEqual(['RSVP', 'SAVED', 'HISTORY']);
   });
 
   it('applies the active style only to the segment matching activeValue', () => {

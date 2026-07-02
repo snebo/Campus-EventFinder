@@ -4,7 +4,7 @@ import { LucideAngularModule } from 'lucide-angular';
 export type ChipVariant = 'select' | 'dismissible' | 'dropdown';
 
 const BASE_CLASSES =
-  'inline-flex items-center gap-1.5 rounded-chip border px-3 py-1.5 text-label uppercase transition-colors';
+  'inline-flex items-center gap-1.5 rounded-none border px-3 py-1.5 text-label uppercase transition-colors';
 
 @Component({
   selector: 'app-chip',

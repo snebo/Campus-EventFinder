@@ -1,12 +1,15 @@
-<div role="tablist" class="inline-flex rounded-button border border-border-default bg-surface-elevated p-1">
-  @for (tab of tabs(); track tab.value) {
+<div role="tablist" class="flex w-full border border-text-primary">
+  @for (tab of tabs(); track tab.value; let last = $last) {
     <button
       type="button"
       role="tab"
       [attr.aria-selected]="tab.value === activeValue()"
       [class]="
-        'rounded-button px-4 py-1.5 text-label uppercase transition-colors ' +
-        (tab.value === activeValue() ? 'bg-chip-bg-selected text-white' : 'bg-transparent text-text-secondary')
+        'flex-1 px-4 py-2.5 text-label uppercase transition-colors ' +
+        (last ? '' : 'border-r border-text-primary ') +
+        (tab.value === activeValue()
+          ? 'bg-chip-bg-selected text-white'
+          : 'bg-surface text-text-primary')
       "
       (click)="onSelect(tab.value)"
     >{{ tab.label }}</button>

@@ -1,0 +1,41 @@
+<article
+  class="flex w-[280px] shrink-0 flex-col gap-3"
+  (click)="onCardClick()"
+  (keydown.enter)="onCardClick()"
+  tabindex="0"
+  role="button"
+>
+  <div class="overflow-hidden rounded-card border border-border-default bg-surface-elevated">
+    @if (event().imageUrl; as imageUrl) {
+      <img [src]="imageUrl" [alt]="event().title" class="aspect-square w-full object-cover" />
+    } @else {
+      <app-image-placeholder aspectRatio="1/1" />
+    }
+  </div>
+
+  <div class="flex flex-col gap-1 px-0.5">
+    <h3 class="text-input font-bold text-text-primary">{{ event().title }}</h3>
+    <p class="text-sm text-text-secondary">{{ displayDate() }}</p>
+    @if (event().location; as location) {
+      <p class="text-xs text-text-secondary">{{ location }}</p>
+    }
+  </div>
+
+  <div class="flex items-stretch gap-2" (click)="$event.stopPropagation()">
+    <app-button
+      class="min-w-0 flex-1"
+      label="RSVP"
+      [fullWidth]="true"
+      (clicked)="rsvpClick.emit(event().id)"
+    />
+    <button
+      type="button"
+      class="inline-flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-button border border-border-default bg-surface-elevated text-text-primary transition-colors hover:bg-surface"
+      [attr.aria-label]="event().isBookmarked ? 'Remove saved event' : 'Save event'"
+      [attr.aria-pressed]="!!event().isBookmarked"
+      (click)="bookmarkToggle.emit(event().id)"
+    >
+      <lucide-icon [name]="event().isBookmarked ? 'BookmarkCheck' : 'Bookmark'" [size]="20" />
+    </button>
+  </div>
+</article>

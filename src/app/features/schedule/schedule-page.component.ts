@@ -1,5 +1,4 @@
 import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
 
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
 import { SegmentedTab, SegmentedTabsComponent } from '../../shared/ui/segmented-tabs/segmented-tabs.component';
@@ -8,16 +7,18 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
 import { EventsService, ScheduleGroup } from '../events/data-access/events.service';
 import { EventScheduleCardComponent } from './event-schedule-card/event-schedule-card.component';
 
-type ScheduleTab = 'rsvpd' | 'saved';
+type ScheduleTab = 'rsvpd' | 'saved' | 'history';
 
 const TABS: SegmentedTab[] = [
-  { label: "RSVP'D", value: 'rsvpd' },
+  { label: 'RSVP', value: 'rsvpd' },
   { label: 'SAVED', value: 'saved' },
+  { label: 'HISTORY', value: 'history' },
 ];
 
 const EMPTY_MESSAGES: Record<ScheduleTab, string> = {
-  rsvpd: "You haven't RSVP'd to any events yet.",
-  saved: "You haven't saved any events yet.",
+  rsvpd: "You haven't RSVP'd to any upcoming events yet.",
+  saved: "You haven't saved any upcoming events yet.",
+  history: "You don't have any past RSVP'd events yet.",
 };
 
 @Component({
@@ -35,7 +36,6 @@ const EMPTY_MESSAGES: Record<ScheduleTab, string> = {
 })
 export class SchedulePageComponent implements OnInit {
   private readonly eventsService = inject(EventsService);
-  private readonly router = inject(Router);
 
   protected readonly tabs = TABS;
   protected readonly activeTab = signal<ScheduleTab>('rsvpd');
@@ -54,8 +54,14 @@ export class SchedulePageComponent implements OnInit {
     this.load();
   }
 
-  onViewDetails(id: string): void {
-    void this.router.navigate(['/events', id]);
+  onCancelRsvp(id: string): void {
+    this.eventsService.toggleRsvp(id);
+    this.load();
+  }
+
+  onRemoveSaved(id: string): void {
+    this.eventsService.toggleBookmark(id);
+    this.load();
   }
 
   private load(): void {
