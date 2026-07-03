@@ -81,13 +81,7 @@
 
     <section class="flex flex-col gap-3">
       <h2 class="text-label uppercase text-text-primary">Location</h2>
-      <div class="relative flex aspect-[16/9] items-center justify-center border border-black/20 bg-image-placeholder-bg">
-        <lucide-icon name="MapPin" [size]="32" class="text-text-primary" />
-      </div>
-      @if (ev.location) {
-      <app-text-link label="Open in Google Maps" icon="ExternalLink" iconPosition="right" [comingSoon]="true"
-        comingSoonText="Google Maps integration coming soon" />
-      }
+      <app-map-thumbnail [location]="ev.location ?? ''" />
     </section>
 
     @if (relatedEvents().length) {

@@ -10,8 +10,8 @@ import { EventBadgeComponent } from '../../shared/ui/event-badge/event-badge.com
 import { EventMetaRowComponent } from '../../shared/ui/event-meta-row/event-meta-row.component';
 import { IconButtonComponent } from '../../shared/ui/icon-button/icon-button.component';
 import { ImagePlaceholderComponent } from '../../shared/ui/image-placeholder/image-placeholder.component';
+import { MapThumbnailComponent } from '../../shared/ui/map-thumbnail/map-thumbnail.component';
 import { RsvpSuccessModalComponent } from '../../shared/ui/rsvp-success-modal/rsvp-success-modal.component';
-import { TextLinkComponent } from '../../shared/ui/text-link/text-link.component';
 import { EventsService } from '../events/data-access/events.service';
 import { RelatedEventCardComponent } from './related-event-card/related-event-card.component';
 
@@ -23,7 +23,7 @@ import { RelatedEventCardComponent } from './related-event-card/related-event-ca
     EventMetaRowComponent,
     ButtonComponent,
     IconButtonComponent,
-    TextLinkComponent,
+    MapThumbnailComponent,
     RelatedEventCardComponent,
     RsvpSuccessModalComponent,
     LucideAngularModule,

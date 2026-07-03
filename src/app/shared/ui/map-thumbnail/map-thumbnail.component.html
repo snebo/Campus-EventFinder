@@ -1,0 +1,43 @@
+@if (hasLocation()) {
+  <a
+    class="map-thumbnail__link"
+    [href]="directionsUrl()"
+    target="_blank"
+    rel="noopener noreferrer"
+    [attr.aria-label]="'Open Google Maps directions for ' + location()"
+  >
+    <div class="map-thumbnail__frame">
+      @if (showImage()) {
+        <img
+          class="map-thumbnail__image"
+          [class.map-thumbnail__image--loaded]="imageLoaded()"
+          [src]="staticMapUrl()"
+          [alt]="'Map preview for ' + location()"
+          loading="lazy"
+          decoding="async"
+          (load)="onImageLoad()"
+          (error)="onImageError()"
+        />
+      } @else {
+        <div class="map-thumbnail__placeholder map-thumbnail__placeholder--error">
+          <span class="map-thumbnail__title">Map preview unavailable</span>
+          <span class="map-thumbnail__subtitle">Click to open directions</span>
+        </div>
+      }
+
+      <div class="map-thumbnail__overlay" aria-hidden="true">
+        <span>Click for Directions</span>
+      </div>
+
+      @if (!imageLoaded() && showImage()) {
+        <div class="map-thumbnail__placeholder map-thumbnail__placeholder--loading" aria-hidden="true">
+          <span class="map-thumbnail__title">Loading map preview</span>
+        </div>
+      }
+    </div>
+  </a>
+} @else {
+  <div class="map-thumbnail__frame map-thumbnail__frame--empty" role="note" aria-label="No location provided">
+    <span class="map-thumbnail__title">No location provided</span>
+  </div>
+}
