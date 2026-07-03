@@ -30,7 +30,7 @@
     />
     <button
       type="button"
-      class="inline-flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-button border border-border-default bg-surface-elevated text-text-primary transition-colors hover:bg-surface"
+      class="inline-flex h-[48px] w-[48px] shrink-0 items-center justify-center border bg-surface-elevated text-text-primary transition-colors hover:bg-surface"
       [attr.aria-label]="event().isBookmarked ? 'Remove saved event' : 'Save event'"
       [attr.aria-pressed]="!!event().isBookmarked"
       (click)="bookmarkToggle.emit(event().id)"
