@@ -1,17 +1,20 @@
 <div class="flex flex-col gap-6 p-4">
   @if (currentUser; as user) {
     <app-tooltip
-      [visible]="showComingSoon()"
-      text="Coming Soon ..."
-      variant="info"
+      [visible]="feedbackVisible()"
+      [text]="feedbackText()"
+      [variant]="feedbackVariant()"
       (dismiss)="onServerErrorDismiss()"
     />
     <div>
       <app-profile-header
-        [name]="currentUser?.fullName || ''"
+        [avatarUrl]="avatar()"
+        [name]="fullName()"
         [subtitle]="department()"
         (editAvatar)="onEditAvatar()"
       />
+      <p class="sr-only" data-testid="account-full-name">{{ fullName() }}</p>
+      <p class="sr-only" data-testid="account-email">{{ email() }}</p>
 
       <div class="flex items-center justify-center gap-6 px-4 mb-6">
         @for (userEvent of eventData(); track $index){
@@ -74,7 +77,7 @@
                 class="!bg-slate-200 !text-slate-500 font-semibold"
                 [fullWidth]="true"
                 textColor="text-gray-400 border-gray-100 bg-[#cbd5e1] hover:bg-[#e2e8f0]"
-                (clicked)="onSave()"
+                (clicked)="onSaveProfile()"
               />
             </div>
           </div>
@@ -114,7 +117,7 @@
               class="!bg-slate-200 !text-slate-500 font-semibold mb-2"
               [fullWidth]="true"
               textColor="text-gray-400 border-gray-100 bg-[#cbd5e1] hover:bg-[#e2e8f0]"
-              (clicked)="onSave()"
+              (clicked)="onUpdatePassword()"
             />
           </div>
         </div>

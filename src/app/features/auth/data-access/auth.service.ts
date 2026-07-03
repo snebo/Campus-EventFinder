@@ -15,6 +15,15 @@ const EMAIL_IN_USE_ERROR: AuthError = {
   fieldErrors: { email: 'Email already in use' },
 };
 
+const CURRENT_PASSWORD_ERROR: AuthError = {
+  message: 'Current password is incorrect.',
+  fieldErrors: { currentPassword: 'Current password is incorrect.' },
+};
+
+const NOT_SIGNED_IN_ERROR: AuthError = {
+  message: 'You are not signed in.',
+};
+
 const SIGNUP_FAILED_ERROR: AuthError = {
   message: "We couldn't create your account. Please try again.",
 };
@@ -67,11 +76,57 @@ export class AuthService {
     window.localStorage.removeItem(SESSION_STORAGE_KEY);
   }
 
+  async updateProfile(value: { fullName: string; email: string }): Promise<AuthSession> {
+    const session = this.getSession();
+
+    if (!session) {
+      throw NOT_SIGNED_IN_ERROR;
+    }
+
+    try {
+      const user = await firstValueFrom(this.mockApi.updateUserProfile(session.user.id, value));
+      return this.persistSession(user);
+    } catch (error) {
+      throw this.mapAccountError(error);
+    }
+  }
+
+  async updatePassword(value: { currentPassword: string; newPassword: string }): Promise<void> {
+    const session = this.getSession();
+
+    if (!session) {
+      throw NOT_SIGNED_IN_ERROR;
+    }
+
+    try {
+      await firstValueFrom(
+        this.mockApi.updateUserPassword(session.user.id, value.currentPassword, value.newPassword),
+      );
+    } catch (error) {
+      throw this.mapAccountError(error);
+    }
+  }
+
   private async fetch<T>(source: Observable<T>, onError: AuthError): Promise<T> {
     try {
       return await firstValueFrom(source);
     } catch {
       throw onError;
+    }
+  }
+
+  private mapAccountError(error: unknown): AuthError {
+    const message = error instanceof Error ? error.message : null;
+
+    switch (message) {
+      case 'EMAIL_IN_USE':
+        return EMAIL_IN_USE_ERROR;
+      case 'INVALID_CURRENT_PASSWORD':
+        return CURRENT_PASSWORD_ERROR;
+      case 'USER_NOT_FOUND':
+        return NOT_SIGNED_IN_ERROR;
+      default:
+        return NETWORK_ERROR;
     }
   }
 

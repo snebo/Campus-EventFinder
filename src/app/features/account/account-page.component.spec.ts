@@ -13,8 +13,13 @@ const SESSION = {
 
 describe('AccountPageComponent', () => {
   let fixture: ComponentFixture<AccountPageComponent>;
-  let authService: { getSession: ReturnType<typeof vi.fn>; logout: ReturnType<typeof vi.fn> };
   let router: { navigate: ReturnType<typeof vi.fn> };
+  let authService: {
+    getSession: ReturnType<typeof vi.fn>;
+    logout: ReturnType<typeof vi.fn>;
+    updateProfile: ReturnType<typeof vi.fn>;
+    updatePassword: ReturnType<typeof vi.fn>;
+  };
 
   async function setup(): Promise<void> {
     await TestBed.configureTestingModule({
@@ -30,14 +35,23 @@ describe('AccountPageComponent', () => {
   }
 
   beforeEach(() => {
-    authService = { getSession: vi.fn().mockReturnValue(SESSION), logout: vi.fn() };
     router = { navigate: vi.fn().mockResolvedValue(true) };
+    authService = {
+      getSession: vi.fn().mockReturnValue(SESSION),
+      logout: vi.fn(),
+      updateProfile: vi.fn().mockResolvedValue(SESSION),
+      updatePassword: vi.fn().mockResolvedValue(undefined),
+    };
   });
 
-  it('renders the page header and the current user fullName and email', async () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('renders the current session values', async () => {
     await setup();
 
-    expect(fixture.debugElement.query(By.css('app-page-header'))).toBeTruthy();
+    expect(fixture.debugElement.query(By.css('app-profile-header'))).toBeTruthy();
     expect(
       (fixture.debugElement.query(By.css('[data-testid="account-full-name"]')).nativeElement as HTMLElement).textContent?.trim(),
     ).toBe('Ada Eze');
@@ -46,10 +60,62 @@ describe('AccountPageComponent', () => {
     ).toBe('ada.eze@unilag.edu.ng');
   });
 
+  it('saves the edited personal information through AuthService', async () => {
+    await setup();
+
+    fixture.componentInstance.fullName.set('Ada Eze-Okafor');
+    fixture.componentInstance.email.set('ada.okafor@unilag.edu.ng');
+
+    await fixture.componentInstance.onSaveProfile();
+
+    expect(authService.updateProfile).toHaveBeenCalledWith({
+      fullName: 'Ada Eze-Okafor',
+      email: 'ada.okafor@unilag.edu.ng',
+    });
+    expect(
+      (fixture.debugElement.query(By.css('[data-testid="account-full-name"]')).nativeElement as HTMLElement).textContent?.trim(),
+    ).toBe('Ada Eze-Okafor');
+    expect(
+      (fixture.debugElement.query(By.css('[data-testid="account-email"]')).nativeElement as HTMLElement).textContent?.trim(),
+    ).toBe('ada.okafor@unilag.edu.ng');
+  });
+
+  it('sends the password change to AuthService when the passwords match', async () => {
+    await setup();
+
+    fixture.componentInstance.currentPassword.set('old-password');
+    fixture.componentInstance.newPassword.set('new-password');
+    fixture.componentInstance.confirmPassword.set('new-password');
+
+    await fixture.componentInstance.onUpdatePassword();
+
+    expect(authService.updatePassword).toHaveBeenCalledWith({
+      currentPassword: 'old-password',
+      newPassword: 'new-password',
+    });
+  });
+
+  it('does not call AuthService when the password confirmation does not match', async () => {
+    await setup();
+
+    fixture.componentInstance.currentPassword.set('old-password');
+    fixture.componentInstance.newPassword.set('new-password');
+    fixture.componentInstance.confirmPassword.set('different-password');
+
+    await fixture.componentInstance.onUpdatePassword();
+
+    expect(authService.updatePassword).not.toHaveBeenCalled();
+  });
+
   it('logs out and navigates to /login when Sign Out is clicked', async () => {
     await setup();
 
-    fixture.debugElement.query(By.css('button')).nativeElement.click();
+    const signOutButton = fixture.debugElement
+      .queryAll(By.css('app-button button'))
+      .find((button) => (button.nativeElement as HTMLElement).textContent?.includes('Log Out'));
+
+    expect(signOutButton).toBeTruthy();
+    signOutButton!.nativeElement.click();
 
     expect(authService.logout).toHaveBeenCalledTimes(1);
     expect(router.navigate).toHaveBeenCalledWith(['/login']);
@@ -59,7 +125,7 @@ describe('AccountPageComponent', () => {
     authService.getSession.mockReturnValue(null);
     await setup();
 
-    expect(fixture.debugElement.query(By.css('[data-testid="account-no-session"]'))).toBeTruthy();
     expect(fixture.debugElement.query(By.css('[data-testid="account-full-name"]'))).toBeNull();
+    expect(fixture.debugElement.query(By.css('[data-testid="account-no-session"]'))).toBeTruthy();
   });
 });

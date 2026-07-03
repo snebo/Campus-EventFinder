@@ -1,13 +1,13 @@
 import { AuthService } from '../auth/data-access/auth.service';
-import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { AuthSession } from '../auth/data-access/auth.models';
 import { ProfileHeaderComponent } from '../../shared/ui/profile-header/profile-header.component';
-import { SecurityLinkComponent } from '../../shared/ui/security-link/security-link.component';
 import { EditTextInputComponent } from '../../shared/ui/edit-text-input/edit-text-input.component';
 import { TooltipComponent } from '../../shared/ui/tooltip/tooltip.component';
+import { TooltipVariant } from '../../shared/ui/tooltip/tooltip.component';
 import { TextDataComponent } from '../../shared/ui/text-data/text-data.component';
 import { LucideAngularModule, ChevronDown } from 'lucide-angular';
 
@@ -16,7 +16,6 @@ import { LucideAngularModule, ChevronDown } from 'lucide-angular';
   imports: [
     ButtonComponent,
     ProfileHeaderComponent,
-    SecurityLinkComponent,
     EditTextInputComponent,
     TooltipComponent,
     TextDataComponent,
@@ -31,8 +30,10 @@ export class AccountPageComponent {
   private readonly router = inject(Router);
   protected ChevronDown = ChevronDown;
 
-  showComingSoon = signal(false);
-  serverErrorDismissed = signal(false);
+  private readonly feedbackMessage = signal<string | null>(null);
+  protected readonly feedbackVariant = signal<TooltipVariant>('info');
+  protected readonly feedbackVisible = computed(() => this.feedbackMessage() !== null);
+  protected readonly feedbackText = computed(() => this.feedbackMessage() ?? '');
 
   department = signal('Computer Engineering • 200lv • Unilag');
   avatar = signal('/assets/images/profile_image.png');
@@ -43,9 +44,9 @@ export class AccountPageComponent {
   fullName = signal(this.currentUser?.fullName ?? '');
   email = signal(this.currentUser?.email ?? '');
 
-  currentPassword = signal('xxxxxxx')
-  newPassword = signal('')
-  confirmPassword = signal('')
+  currentPassword = signal('');
+  newPassword = signal('');
+  confirmPassword = signal('');
 
 
   protected eventData = signal([
@@ -70,25 +71,64 @@ export class AccountPageComponent {
     void this.router.navigate(['/login']);
   }
 
-  onSave() {
-    console.log('Saving profile data:', {
-      name: this.currentUser?.fullName,
-      email: this.currentUser?.email,
-      dept: this.department(),
-    });
+  async onSaveProfile(): Promise<void> {
+    try {
+      await this.authService.updateProfile({
+        fullName: this.fullName(),
+        email: this.email(),
+      });
+      this.setFeedback('Profile updated.');
+    } catch (error) {
+      this.setFeedback(this.readErrorMessage(error), 'error');
+    }
   }
 
-  onChangePassword() {
-    console.log('Navigate to change password');
-    this.showComingSoon.set(true);
+  async onUpdatePassword(): Promise<void> {
+    if (this.newPassword() !== this.confirmPassword()) {
+      this.setFeedback('New passwords do not match.', 'error');
+      return;
+    }
+
+    try {
+      await this.authService.updatePassword({
+        currentPassword: this.currentPassword(),
+        newPassword: this.newPassword(),
+      });
+
+      this.currentPassword.set('');
+      this.newPassword.set('');
+      this.confirmPassword.set('');
+      this.setFeedback('Password updated.');
+    } catch (error) {
+      this.setFeedback(this.readErrorMessage(error), 'error');
+    }
   }
 
   onEditAvatar() {
-    console.log('Trigger file upload');
-    this.showComingSoon.set(true);
+    this.setFeedback('Avatar editing is coming soon.');
   }
 
   onServerErrorDismiss(): void {
-    this.showComingSoon.set(false);
+    this.clearFeedback();
+  }
+
+  private setFeedback(message: string, variant: TooltipVariant = 'info'): void {
+    this.feedbackVariant.set(variant);
+    this.feedbackMessage.set(message);
+  }
+
+  private clearFeedback(): void {
+    this.feedbackMessage.set(null);
+  }
+
+  private readErrorMessage(error: unknown): string {
+    if (typeof error === 'object' && error !== null && 'message' in error) {
+      const message = (error as { message?: unknown }).message;
+      if (typeof message === 'string') {
+        return message;
+      }
+    }
+
+    return 'Unable to update account right now.';
   }
 }

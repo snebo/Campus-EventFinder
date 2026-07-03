@@ -38,6 +38,11 @@ interface CreateUserValue {
   memberType?: string;
 }
 
+interface UpdateProfileValue {
+  fullName: string;
+  email: string;
+}
+
 const DB_URL = 'assets/mock/db.json';
 const MOCK_DELAY_MS = 400;
 
@@ -99,6 +104,67 @@ export class MockApiService {
   validateCredentials(email: string, password: string): Observable<MockUser | null> {
     return this.ensureLoaded().pipe(
       map(() => this.users().find((user) => user.email === email && user.password === password) ?? null),
+      delay(MOCK_DELAY_MS),
+    );
+  }
+
+  updateUserProfile(userId: string, value: UpdateProfileValue): Observable<MockUser> {
+    return this.ensureLoaded().pipe(
+      map(() => {
+        const users = this.users();
+        const userIndex = users.findIndex((user) => user.id === userId);
+
+        if (userIndex < 0) {
+          throw new Error('USER_NOT_FOUND');
+        }
+
+        const emailInUse = users.some((user) => user.email === value.email && user.id !== userId);
+        if (emailInUse) {
+          throw new Error('EMAIL_IN_USE');
+        }
+
+        const updatedUser: MockUser = {
+          ...users[userIndex],
+          fullName: value.fullName,
+          email: value.email,
+        };
+
+        const nextUsers = [...users];
+        nextUsers[userIndex] = updatedUser;
+        this.users.set(nextUsers);
+
+        return updatedUser;
+      }),
+      delay(MOCK_DELAY_MS),
+    );
+  }
+
+  updateUserPassword(userId: string, currentPassword: string, newPassword: string): Observable<MockUser> {
+    return this.ensureLoaded().pipe(
+      map(() => {
+        const users = this.users();
+        const userIndex = users.findIndex((user) => user.id === userId);
+
+        if (userIndex < 0) {
+          throw new Error('USER_NOT_FOUND');
+        }
+
+        const currentUser = users[userIndex];
+        if (currentUser.password !== currentPassword) {
+          throw new Error('INVALID_CURRENT_PASSWORD');
+        }
+
+        const updatedUser: MockUser = {
+          ...currentUser,
+          password: newPassword,
+        };
+
+        const nextUsers = [...users];
+        nextUsers[userIndex] = updatedUser;
+        this.users.set(nextUsers);
+
+        return updatedUser;
+      }),
       delay(MOCK_DELAY_MS),
     );
   }
