@@ -7,18 +7,18 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.com
 import { EventsService, ScheduleGroup } from '../events/data-access/events.service';
 import { EventScheduleCardComponent } from './event-schedule-card/event-schedule-card.component';
 
-type ScheduleTab = 'rsvpd' | 'saved' | 'history';
+type ScheduleTab = 'attended' | 'rsvpd' | 'saved';
 
 const TABS: SegmentedTab[] = [
+  { label: 'ATTENDED', value: 'attended' },
   { label: 'RSVP', value: 'rsvpd' },
   { label: 'SAVED', value: 'saved' },
-  { label: 'HISTORY', value: 'history' },
 ];
 
 const EMPTY_MESSAGES: Record<ScheduleTab, string> = {
+  attended: "You haven't attended any events yet.",
   rsvpd: "You haven't RSVP'd to any upcoming events yet.",
   saved: "You haven't saved any upcoming events yet.",
-  history: "You don't have any past RSVP'd events yet.",
 };
 
 @Component({

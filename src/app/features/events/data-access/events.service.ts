@@ -13,6 +13,12 @@ interface EventsStore {
   userEvents: Record<string, MockUserEvents>;
 }
 
+export interface ActivitySummary {
+  attended: number;
+  rsvpd: number;
+  saved: number;
+}
+
 export interface EventsFilters {
   category?: EventCategory;
   query?: string;
@@ -24,6 +30,8 @@ export interface ScheduleGroup {
   dateLabel: string;
   events: EventSummary[];
 }
+
+export type ScheduleTab = 'attended' | 'rsvpd' | 'saved' | 'history';
 
 @Injectable({ providedIn: 'root' })
 export class EventsService {
@@ -101,17 +109,28 @@ export class EventsService {
     });
   }
 
-  getScheduleEvents(tab: 'rsvpd' | 'saved' | 'history'): Observable<ScheduleGroup[]> {
+  getCurrentActivitySummary(): Observable<ActivitySummary> {
     return this.read(() => {
-      const listKey = tab === 'history' ? 'rsvpd' : tab;
+      const { attended, rsvpd, saved } = this.currentUserEvents();
+      return {
+        attended: attended.length,
+        rsvpd: rsvpd.length,
+        saved: saved.length,
+      };
+    });
+  }
+
+  getScheduleEvents(tab: ScheduleTab): Observable<ScheduleGroup[]> {
+    return this.read(() => {
+      const listKey = tab === 'attended' || tab === 'history' ? 'attended' : tab;
       const ids = new Set(this.currentUserEvents()[listKey]);
-      const today = this.todayIso();
 
       let events = this.allWithUserState().filter((event) => ids.has(event.id));
 
-      if (tab === 'history') {
-        events = this.sortByDateDesc(events.filter((event) => !this.isOnOrAfter(event, today)));
+      if (tab === 'attended' || tab === 'history') {
+        events = this.sortByDateDesc(events);
       } else {
+        const today = this.todayIso();
         events = this.sortByDateAsc(events.filter((event) => this.isOnOrAfter(event, today)));
       }
 
@@ -139,6 +158,14 @@ export class EventsService {
 
   toggleRsvp(id: string): void {
     this.toggleMembership('rsvpd', id);
+  }
+
+  markAttended(id: string): void {
+    this.setMembership('attended', id, true);
+  }
+
+  unmarkAttended(id: string): void {
+    this.setMembership('attended', id, false);
   }
 
   createEvent(eventData: Omit<EventDetails, 'id'>): Observable<EventDetails> {
@@ -175,13 +202,14 @@ export class EventsService {
 
     if (!this.load$) {
       this.load$ = this.mockApi.getEventsData().pipe(
-        tap((data) =>
-          this.store.set({
-            events: data.events.map((event) => ({ ...event })),
-            trending: data.trending.map((trending) => ({ ...trending })),
-            userEvents: this.cloneUserEvents(data.userEvents),
-          }),
-        ),
+      tap((data) =>
+        this.store.set({
+          events: data.events.map((event) => ({ ...event })),
+          trending: data.trending.map((trending) => ({ ...trending })),
+          userEvents: this.cloneUserEvents(data.userEvents),
+        }),
+      ),
+        tap(() => this.normalizeAttendance()),
         map(() => undefined),
         shareReplay(1),
       );
@@ -206,7 +234,7 @@ export class EventsService {
   private currentUserEvents(): MockUserEvents {
     const userId = this.authService.getSession()?.user.id;
     const entry = userId ? this.store()?.userEvents[userId] : undefined;
-    return entry ?? { rsvpd: [], saved: [] };
+    return entry ?? { attended: [], rsvpd: [], saved: [] };
   }
 
   private toggleMembership(list: keyof MockUserEvents, id: string): void {
@@ -216,18 +244,49 @@ export class EventsService {
       return;
     }
 
-    const current = store.userEvents[userId] ?? { rsvpd: [], saved: [] };
+    const current = this.currentUserEvents();
     const exists = current[list].includes(id);
     const nextList = exists ? current[list].filter((entryId) => entryId !== id) : [...current[list], id];
+    const next = { ...current, [list]: nextList } as MockUserEvents;
 
     this.store.set({
       events: store.events,
       trending: store.trending,
       userEvents: {
         ...store.userEvents,
-        [userId]: { ...current, [list]: nextList },
+        [userId]: next,
       },
     });
+    this.mockApi.updateUserEvents(userId, next);
+    this.normalizeAttendance();
+  }
+
+  private setMembership(list: keyof MockUserEvents, id: string, present: boolean): void {
+    const userId = this.authService.getSession()?.user.id;
+    const store = this.store();
+    if (!userId || !store) {
+      return;
+    }
+
+    const current = this.currentUserEvents();
+    const hasEntry = current[list].includes(id);
+    if (present === hasEntry) {
+      return;
+    }
+
+    const nextList = present ? [...current[list], id] : current[list].filter((entryId) => entryId !== id);
+    const next = { ...current, [list]: nextList } as MockUserEvents;
+
+    this.store.set({
+      events: store.events,
+      trending: store.trending,
+      userEvents: {
+        ...store.userEvents,
+        [userId]: next,
+      },
+    });
+    this.mockApi.updateUserEvents(userId, next);
+    this.normalizeAttendance();
   }
 
   private sortByDateAsc<T extends EventSummary>(events: T[]): T[] {
@@ -289,8 +348,56 @@ export class EventsService {
   private cloneUserEvents(source: Record<string, MockUserEvents>): Record<string, MockUserEvents> {
     const clone: Record<string, MockUserEvents> = {};
     for (const [userId, entry] of Object.entries(source)) {
-      clone[userId] = { rsvpd: [...entry.rsvpd], saved: [...entry.saved] };
+      clone[userId] = {
+        attended: [...(entry.attended ?? [])],
+        rsvpd: [...(entry.rsvpd ?? [])],
+        saved: [...(entry.saved ?? [])],
+      };
     }
     return clone;
+  }
+
+  private normalizeAttendance(): void {
+    const store = this.store();
+    if (!store) {
+      return;
+    }
+
+    const today = this.todayIso();
+    const nextUserEvents = this.cloneUserEvents(store.userEvents);
+    let changed = false;
+
+    for (const [userId, entry] of Object.entries(nextUserEvents)) {
+      const rsvpdToMove = entry.rsvpd.filter((eventId) => {
+        const event = store.events.find((candidate) => candidate.id === eventId) ?? store.trending.find((candidate) => candidate.id === eventId);
+        return event?.date != null && event.date < today;
+      });
+
+      if (rsvpdToMove.length === 0) {
+        continue;
+      }
+
+      changed = true;
+      const attended = new Set(entry.attended);
+      for (const eventId of rsvpdToMove) {
+        attended.add(eventId);
+      }
+
+      nextUserEvents[userId] = {
+        attended: [...attended],
+        rsvpd: entry.rsvpd.filter((eventId) => !rsvpdToMove.includes(eventId)),
+        saved: [...entry.saved],
+      };
+
+      this.mockApi.updateUserEvents(userId, nextUserEvents[userId]);
+    }
+
+    if (changed) {
+      this.store.set({
+        events: store.events,
+        trending: store.trending,
+        userEvents: nextUserEvents,
+      });
+    }
   }
 }

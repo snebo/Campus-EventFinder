@@ -7,7 +7,7 @@ import {
 } from '../../../shared/utils/event-display.util';
 import { ImagePlaceholderComponent } from '../../../shared/ui/image-placeholder/image-placeholder.component';
 
-export type ScheduleCardTab = 'rsvpd' | 'saved' | 'history';
+export type ScheduleCardTab = 'attended' | 'rsvpd' | 'saved' | 'history';
 
 @Component({
   selector: 'app-event-schedule-card',
@@ -24,6 +24,7 @@ export class EventScheduleCardComponent {
 
   protected readonly shortDateLabel = computed(() => formatScheduleShortDate(this.event()));
   protected readonly detailLine = computed(() => formatScheduleDetailLine(this.event()));
+  protected readonly showAttended = computed(() => this.scheduleTab() === 'attended' || this.scheduleTab() === 'history');
   protected readonly showCancelRsvp = computed(() => this.scheduleTab() === 'rsvpd');
   protected readonly showRemoveSaved = computed(() => this.scheduleTab() === 'saved');
 

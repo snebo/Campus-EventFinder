@@ -18,6 +18,10 @@
       <p class="text-sm text-text-secondary">{{ detailLine() }}</p>
     }
 
+    @if (showAttended()) {
+      <span class="self-start rounded-full bg-green-50 px-3 py-1 text-label uppercase text-green-700">Attended</span>
+    }
+
     @if (showCancelRsvp()) {
       <button
         type="button"

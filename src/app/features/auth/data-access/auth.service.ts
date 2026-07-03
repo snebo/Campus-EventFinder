@@ -15,6 +15,10 @@ const EMAIL_IN_USE_ERROR: AuthError = {
   fieldErrors: { email: 'Email already in use' },
 };
 
+const INTERESTS_ERROR: AuthError = {
+  message: "We couldn't update your interests. Please try again.",
+};
+
 const CURRENT_PASSWORD_ERROR: AuthError = {
   message: 'Current password is incorrect.',
   fieldErrors: { currentPassword: 'Current password is incorrect.' },
@@ -76,7 +80,7 @@ export class AuthService {
     window.localStorage.removeItem(SESSION_STORAGE_KEY);
   }
 
-  async updateProfile(value: { fullName: string; email: string }): Promise<AuthSession> {
+  async updateProfile(value: { fullName: string; email: string; department?: string }): Promise<AuthSession> {
     const session = this.getSession();
 
     if (!session) {
@@ -88,6 +92,21 @@ export class AuthService {
       return this.persistSession(user);
     } catch (error) {
       throw this.mapAccountError(error);
+    }
+  }
+
+  async updateInterests(interests: string[]): Promise<AuthSession> {
+    const session = this.getSession();
+
+    if (!session) {
+      throw NOT_SIGNED_IN_ERROR;
+    }
+
+    try {
+      const user = await firstValueFrom(this.mockApi.updateUserInterests(session.user.id, { interests }));
+      return this.persistSession(user);
+    } catch {
+      throw INTERESTS_ERROR;
     }
   }
 
@@ -132,7 +151,14 @@ export class AuthService {
 
   private persistSession(user: MockUser): AuthSession {
     const session: AuthSession = {
-      user: { id: user.id, fullName: user.fullName, email: user.email, memberType: user.memberType },
+      user: {
+        id: user.id,
+        fullName: user.fullName,
+        email: user.email,
+        memberType: user.memberType,
+        department: user.department,
+        interests: user.interests ?? [],
+      },
       token: user.token,
     };
     window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
