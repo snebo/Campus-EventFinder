@@ -1,10 +1,9 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 
 import { IconButtonComponent } from '../../shared/ui/icon-button/icon-button.component';
 import { LogoComponent } from '../../shared/ui/logo/logo.component';
 import { NavLinkItemComponent } from './nav-link-item/nav-link-item.component';
 import { UserProfileCardComponent } from '../../shared/ui/user-profile-card/user-profile-card.component';
-import { AuthSession } from '../../features/auth/data-access/auth.models';
 import { AuthService } from '../../features/auth/data-access/auth.service';
 
 export interface NavLink {
@@ -38,15 +37,13 @@ export class NavDrawerComponent {
 
   close = output<void>();
 
-  protected readonly currentUser: AuthSession['user'] =
-    this.authService.getSession()?.user ?? {
-      id: '1234',
-      email: 'example@mail.com',
-      fullName: 'Default user',
-      memberType: 'Pro Member',
-    };
-
-  getCurrentUser() {
-    return this.currentUser
-  }
+  protected readonly currentUser = computed(
+    () =>
+      this.authService.session()?.user ?? {
+        id: '1234',
+        email: 'example@mail.com',
+        fullName: 'Default user',
+        memberType: 'Pro Member',
+      },
+  );
 }

@@ -1,5 +1,5 @@
 <div class="flex flex-col gap-6 p-4">
-  @if (currentUser; as user) {
+  @if (currentUser()) {
     <app-tooltip
       [visible]="feedbackVisible()"
       [text]="feedbackText()"
@@ -17,10 +17,8 @@
       <p class="sr-only" data-testid="account-email">{{ email() }}</p>
 
       <div class="flex items-center justify-center gap-6 px-4 mb-6">
-        @for (userEvent of activityData(); track $index){
-          <app-text-data
-            [value]="userEvent.Value"
-            [topic]="userEvent.Topic"/>
+        @for (userEvent of activityData(); track $index) {
+          <app-text-data [value]="userEvent.Value" [topic]="userEvent.Topic" />
         }
       </div>
 
@@ -28,56 +26,18 @@
         <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">My Interests</h3>
       </div>
 
-      <div class="mt-3 rounded-2xl border border-gray-200 bg-white p-4">
-        <div class="flex flex-wrap gap-2">
-          @for (interest of interests(); track interest) {
-            <button
-              type="button"
-              (click)="removeInterest(interest)"
-              class="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-gray-50 px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
-            >
-              <span>{{ interest }}</span>
-              <span aria-hidden="true" class="text-gray-400">×</span>
-            </button>
-          }
-          @if (interests().length === 0) {
-            <p class="text-sm text-gray-400">No interests added yet.</p>
-          }
-        </div>
-
-        <div class="mt-4 flex gap-3">
-          <input
-            [value]="interestDraft()"
-            (input)="onInterestDraftInput($event)"
-            (keyup.enter)="addInterest()"
-            placeholder="Add an interest"
-            class="min-w-0 flex-1 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-800 outline-none transition-colors focus:border-brand-dark"
-          />
-          <button
-            type="button"
-            (click)="addInterest()"
-            class="rounded-xl border border-gray-300 bg-black px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-gray-800"
-          >
-            Add
-          </button>
-        </div>
-
-        <div class="mt-4">
-          <app-button
-            label="Save Interests"
-            variant="secondary"
-            class="!bg-slate-200 !text-slate-500 font-semibold"
-            [fullWidth]="true"
-            [loading]="isSavingInterests()"
-            textColor="text-gray-400 border-gray-100 bg-[#cbd5e1] hover:bg-[#e2e8f0]"
-            (clicked)="onSaveInterests()"
-          />
-        </div>
+      <div class="mt-3 grid grid-cols-5 gap-2 sm:grid-cols-4">
+        @for (interest of savedInterests(); track interest) {
+          <app-text-data [topic]="interest" [height]="'8'" [width]="'auto'" />
+        }
+        <app-text-data
+          topic="Edit"
+          [editable]="true"
+          [height]="'8'"
+          [width]="'auto'"
+          (clicked)="openInterestsModal()"
+        />
       </div>
-
-<!--      <div class="-mx-4 mt-1 mb-4">-->
-<!--        <hr class="border-gray-200 border-t-3" />-->
-<!--      </div>-->
 
       <div class="mt-4 overflow-hidden">
         <div class="mt-2">
@@ -107,10 +67,10 @@
               <app-button
                 label="Save"
                 variant="secondary"
-                class="!bg-slate-200 !text-slate-500 font-semibold"
                 [fullWidth]="true"
+                [disabled]="!profileReady() || isSavingProfile()"
                 [loading]="isSavingProfile()"
-                textColor="text-gray-400 border-gray-100 bg-[#cbd5e1] hover:bg-[#e2e8f0]"
+                [textColor]="profileButtonClass()"
                 (clicked)="onSaveProfile()"
               />
             </div>
@@ -121,7 +81,7 @@
         </div>
       </div>
     </div>
-    <!--    Security section-->
+
     <div class="overflow-hidden">
       <button
         type="button"
@@ -139,40 +99,36 @@
 
       @if (isSecurityInfoAccordionOpen) {
         <div class="mt-4">
-          <app-edit-text-input label="Current Password" type="password" [(value)]="currentPassword" />
+          <app-edit-text-input
+            label="Current Password"
+            type="password"
+            [(value)]="currentPassword"
+          />
           <app-edit-text-input label="New Password" type="password" [(value)]="newPassword" />
-          <app-edit-text-input label="Confirm Password" [(value)]="confirmPassword" />
+          <app-edit-text-input
+            label="Confirm Password"
+            type="password"
+            [(value)]="confirmPassword"
+          />
 
           <div class="mt-6">
             <app-button
               label="Update Password"
               icon="lock"
               variant="secondary"
-              class="!bg-slate-200 !text-slate-500 font-semibold mb-2"
               [fullWidth]="true"
+              [disabled]="!passwordReady() || isSavingPassword()"
               [loading]="isSavingPassword()"
-              textColor="text-gray-400 border-gray-100 bg-[#cbd5e1] hover:bg-[#e2e8f0]"
+              [textColor]="passwordButtonClass()"
               (clicked)="onUpdatePassword()"
             />
           </div>
         </div>
       }
-      <div class=" mb-6 mt-1">
+      <div class="mb-6 mt-1">
         <hr class="border-gray-200 border-t-1" />
       </div>
     </div>
-
-
-
-<!--    <div>-->
-<!--      <div class="px-1 pb-2">-->
-<!--        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Security</h3>-->
-<!--        <div class="-mx-4 mb-6 mt-1">-->
-<!--          <hr class="border-gray-200 border-t-3" />-->
-<!--        </div>-->
-<!--        <app-security-link label="Change Password" icon="Lock" (clicked)="onChangePassword()" />-->
-<!--      </div>-->
-<!--    </div>-->
 
     <div class="relative">
       <app-button
@@ -188,3 +144,14 @@
     <p class="text-text-secondary" data-testid="account-no-session">You are not signed in.</p>
   }
 </div>
+
+@if (showInterestsModal()) {
+  <div class="fixed inset-0 z-50 bg-black/50 p-4" (click)="closeInterestsModal()">
+    <app-account-interests-modal
+      [interests]="savedInterests()"
+      [saving]="isSavingInterests()"
+      (closed)="closeInterestsModal()"
+      (saved)="onSaveInterests($event)"
+    />
+  </div>
+}

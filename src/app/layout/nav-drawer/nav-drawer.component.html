@@ -27,11 +27,11 @@
               [customIcon]="link.icon"
             />
           }
-        </div>
-        <app-user-profile-card
-          [user]="getCurrentUser()"
-        />
       </div>
-    </nav>
+      <app-user-profile-card
+        [user]="currentUser()"
+      />
+    </div>
+  </nav>
   </div>
 }

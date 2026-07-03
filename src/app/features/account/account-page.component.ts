@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { AuthSession } from '../auth/data-access/auth.models';
 import { EventsService } from '../events/data-access/events.service';
+import { AccountInterestsModalComponent } from './interests-modal/account-interests-modal.component';
 import { ProfileHeaderComponent } from '../../shared/ui/profile-header/profile-header.component';
 import { EditTextInputComponent } from '../../shared/ui/edit-text-input/edit-text-input.component';
 import { TooltipComponent } from '../../shared/ui/tooltip/tooltip.component';
@@ -19,6 +20,7 @@ import { AuthService } from '../auth/data-access/auth.service';
     ProfileHeaderComponent,
     EditTextInputComponent,
     TooltipComponent,
+    AccountInterestsModalComponent,
     TextDataComponent,
     LucideAngularModule,
   ],
@@ -27,19 +29,23 @@ import { AuthService } from '../auth/data-access/auth.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountPageComponent implements OnInit {
+  private static readonly DEFAULT_DEPARTMENT = 'Computer Engineering • 200lv • Unilag';
+  private static readonly INACTIVE_BUTTON_CLASS = 'text-gray-400 border-gray-100 bg-[#cbd5e1] hover:bg-[#e2e8f0]';
+  private static readonly ACTIVE_BUTTON_CLASS = 'text-white border-brand-dark bg-brand-dark hover:bg-brand-dark/90';
+
   private readonly authService = inject(AuthService);
   private readonly eventsService = inject(EventsService);
   private readonly router = inject(Router);
   protected ChevronDown = ChevronDown;
 
-  protected readonly currentUser: AuthSession['user'] | null = this.authService.getSession()?.user ?? null;
-  protected readonly fullName = signal(this.currentUser?.fullName ?? '');
-  protected readonly email = signal(this.currentUser?.email ?? '');
-  protected readonly department = signal(
-    this.currentUser?.department ?? 'Computer Engineering • 200lv • Unilag',
-  );
-  protected readonly interests = signal<string[]>([...(this.currentUser?.interests ?? [])]);
-  protected readonly interestDraft = signal('');
+  protected readonly currentUser = computed<AuthSession['user'] | null>(() => this.authService.session()?.user ?? null);
+  protected readonly savedFullName = signal(this.currentUser()?.fullName ?? '');
+  protected readonly savedEmail = signal(this.currentUser()?.email ?? '');
+  protected readonly savedDepartment = signal(this.currentUser()?.department ?? AccountPageComponent.DEFAULT_DEPARTMENT);
+  protected readonly fullName = signal(this.savedFullName());
+  protected readonly email = signal(this.savedEmail());
+  protected readonly department = signal(this.savedDepartment());
+  protected readonly savedInterests = signal<string[]>([...(this.currentUser()?.interests ?? [])]);
   protected readonly activityData = signal([
     { Topic: 'Attended', Value: 0 },
     { Topic: 'Saved', Value: 0 },
@@ -58,6 +64,27 @@ export class AccountPageComponent implements OnInit {
   protected readonly isSavingProfile = signal(false);
   protected readonly isSavingInterests = signal(false);
   protected readonly isSavingPassword = signal(false);
+  protected readonly showInterestsModal = signal(false);
+
+  protected readonly profileDirty = computed(
+    () =>
+      this.fullName().trim() !== this.savedFullName().trim() ||
+      this.email().trim().toLowerCase() !== this.savedEmail().trim().toLowerCase() ||
+      this.department().trim() !== this.savedDepartment().trim(),
+  );
+  protected readonly profileReady = computed(() => this.profileDirty() && this.isEmailValid(this.email()));
+  protected readonly profileButtonClass = computed(() =>
+    this.profileReady() ? AccountPageComponent.ACTIVE_BUTTON_CLASS : AccountPageComponent.INACTIVE_BUTTON_CLASS,
+  );
+
+  protected readonly passwordReady = computed(() => {
+    const currentPassword = this.currentPassword().trim();
+    const nextPassword = this.newPassword().trim();
+    return currentPassword.length > 0 && nextPassword.length >= 8 && nextPassword === this.confirmPassword().trim();
+  });
+  protected readonly passwordButtonClass = computed(() =>
+    this.passwordReady() ? AccountPageComponent.ACTIVE_BUTTON_CLASS : AccountPageComponent.INACTIVE_BUTTON_CLASS,
+  );
 
   isPersonalInfoAccordionOpen = false;
   isSecurityInfoAccordionOpen = false;
@@ -89,6 +116,10 @@ export class AccountPageComponent implements OnInit {
   }
 
   async onSaveProfile(): Promise<void> {
+    if (!this.profileReady()) {
+      return;
+    }
+
     this.isSavingProfile.set(true);
     try {
       const session = await this.authService.updateProfile({
@@ -96,9 +127,7 @@ export class AccountPageComponent implements OnInit {
         email: this.email(),
         department: this.department(),
       });
-      this.fullName.set(session.user.fullName);
-      this.email.set(session.user.email);
-      this.department.set(session.user.department ?? this.department());
+      this.syncProfileFromSession(session.user);
       this.setFeedback('Profile updated.');
     } catch (error) {
       this.setFeedback(this.readErrorMessage(error), 'error');
@@ -107,37 +136,20 @@ export class AccountPageComponent implements OnInit {
     }
   }
 
-  onInterestDraftInput(event: Event): void {
-    this.interestDraft.set((event.target as HTMLInputElement).value);
+  openInterestsModal(): void {
+    this.showInterestsModal.set(true);
   }
 
-  addInterest(): void {
-    const next = this.interestDraft().trim();
-    if (!next) {
-      this.setFeedback('Enter an interest before adding it.', 'error');
-      return;
-    }
-
-    const existing = this.interests().some((interest) => interest.toLowerCase() === next.toLowerCase());
-    if (existing) {
-      this.setFeedback('That interest is already added.', 'error');
-      return;
-    }
-
-    this.interests.update((current) => [...current, next]);
-    this.interestDraft.set('');
-    this.clearFeedback();
+  closeInterestsModal(): void {
+    this.showInterestsModal.set(false);
   }
 
-  removeInterest(interest: string): void {
-    this.interests.update((current) => current.filter((entry) => entry !== interest));
-  }
-
-  async onSaveInterests(): Promise<void> {
+  async onSaveInterests(interests: string[]): Promise<void> {
     this.isSavingInterests.set(true);
     try {
-      const session = await this.authService.updateInterests(this.interests());
-      this.interests.set(session.user.interests ?? []);
+      const session = await this.authService.updateInterests(interests);
+      this.savedInterests.set(session.user.interests ?? []);
+      this.showInterestsModal.set(false);
       this.setFeedback('Interests updated.');
     } catch (error) {
       this.setFeedback(this.readErrorMessage(error), 'error');
@@ -147,12 +159,7 @@ export class AccountPageComponent implements OnInit {
   }
 
   async onUpdatePassword(): Promise<void> {
-    if (this.newPassword() !== this.confirmPassword()) {
-      this.setFeedback('New passwords do not match.', 'error');
-      return;
-    }
-
-    if (!this.currentPassword().trim() || !this.newPassword().trim()) {
+    if (!this.passwordReady()) {
       this.setFeedback('Enter your current password and a new password.', 'error');
       return;
     }
@@ -190,6 +197,19 @@ export class AccountPageComponent implements OnInit {
 
   private clearFeedback(): void {
     this.feedbackMessage.set(null);
+  }
+
+  private syncProfileFromSession(user: AuthSession['user']): void {
+    this.savedFullName.set(user.fullName);
+    this.savedEmail.set(user.email);
+    this.savedDepartment.set(user.department ?? AccountPageComponent.DEFAULT_DEPARTMENT);
+    this.fullName.set(user.fullName);
+    this.email.set(user.email);
+    this.department.set(user.department ?? AccountPageComponent.DEFAULT_DEPARTMENT);
+  }
+
+  private isEmailValid(email: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   }
 
   private readErrorMessage(error: unknown): string {
