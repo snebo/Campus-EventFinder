@@ -1,8 +1,20 @@
 # EventFindr
 
+A campus event finder built with Angular. It runs entirely on mock data, so there is no backend to set up.
+
+## Demo account
+
+| Email | Password |
+| --- | --- |
+| `example@mail.com` | `Password` |
+
+Changes are kept in memory and reset when the page reloads.
+
+## Development
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.9.
 
-## Development server
+### Development server
 
 To start a local development server, run:
 
