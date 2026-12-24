@@ -47,8 +47,8 @@ function buildData(): MockEventsData {
     events: EVENTS,
     trending: [],
     userEvents: {
-      'user-1': { rsvpd: ['evt-b', 'evt-a', 'evt-c', 'evt-past'], saved: ['evt-a'] },
-      'user-2': { rsvpd: [], saved: [] },
+      'user-1': { attended: [], rsvpd: ['evt-b', 'evt-a', 'evt-c', 'evt-past'], saved: ['evt-a'] },
+      'user-2': { attended: [], rsvpd: [], saved: [] },
     },
   };
 }
@@ -67,7 +67,7 @@ describe('EventsService', () => {
     session = { user: { id: userId } };
     TestBed.configureTestingModule({
       providers: [
-        { provide: MockApiService, useValue: { getEventsData: () => of(buildData()) } },
+        { provide: MockApiService, useValue: { getEventsData: () => of(buildData()), updateUserEvents: () => {} } },
         { provide: AuthService, useValue: { getSession: () => session } },
       ],
     });
@@ -105,7 +105,7 @@ describe('EventsService', () => {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
         providers: [
-          { provide: MockApiService, useValue: { getEventsData: () => of({ ...buildData(), events }) } },
+          { provide: MockApiService, useValue: { getEventsData: () => of({ ...buildData(), events }), updateUserEvents: () => {} } },
           { provide: AuthService, useValue: { getSession: () => ({ user: { id: 'user-1' } }) } },
         ],
       });
@@ -120,7 +120,7 @@ describe('EventsService', () => {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
         providers: [
-          { provide: MockApiService, useValue: { getEventsData: () => of({ ...buildData(), events }) } },
+          { provide: MockApiService, useValue: { getEventsData: () => of({ ...buildData(), events }), updateUserEvents: () => {} } },
           { provide: AuthService, useValue: { getSession: () => ({ user: { id: 'user-1' } }) } },
         ],
       });
@@ -139,7 +139,7 @@ describe('EventsService', () => {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
         providers: [
-          { provide: MockApiService, useValue: { getEventsData: () => of({ ...buildData(), events }) } },
+          { provide: MockApiService, useValue: { getEventsData: () => of({ ...buildData(), events }), updateUserEvents: () => {} } },
           { provide: AuthService, useValue: { getSession: () => ({ user: { id: 'user-1' } }) } },
         ],
       });

@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Clock, Image, LoaderCircle, LucideAngularModule, MapPin } from 'lucide-angular';
@@ -21,6 +22,7 @@ describe('EventCardFeaturedComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [EventCardFeaturedComponent, LucideAngularModule.pick({ Clock, Image, LoaderCircle, MapPin })],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EventCardFeaturedComponent);

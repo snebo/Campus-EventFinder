@@ -132,16 +132,10 @@ describe('LoginFormComponent', () => {
 
   // AC4
   describe('forgot password', () => {
-    it('renders a coming-soon TextLink with no routerLink and shows a tooltip without navigating on click', () => {
+    it('links to the forgot password page', () => {
       const link = fixture.debugElement.query(By.css('app-text-link a'));
-      expect(link.attributes['href']).toBeUndefined();
+      expect(link.attributes['href']).toBe('/forgot-password');
       expect((link.nativeElement as HTMLElement).textContent?.trim()).toBe('Forgot Password?');
-
-      link.nativeElement.click();
-      fixture.detectChanges();
-
-      const tooltip = fixture.debugElement.query(By.css('app-text-link [data-testid="tooltip-body"]'));
-      expect(tooltip.nativeElement.textContent.trim()).toBe('Coming soon');
     });
   });
 

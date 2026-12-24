@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Bookmark, BookmarkCheck, Calendar, LoaderCircle, LucideAngularModule, MapPin } from 'lucide-angular';
@@ -26,6 +27,7 @@ describe('EventCardSearchResultComponent', () => {
         EventCardSearchResultComponent,
         LucideAngularModule.pick({ Bookmark, BookmarkCheck, Calendar, LoaderCircle, MapPin }),
       ],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EventCardSearchResultComponent);

@@ -65,7 +65,7 @@ describe('MockApiService', () => {
     flushDb();
     await vi.advanceTimersByTimeAsync(500);
 
-    await expect(found).resolves.toEqual(MOCK_USERS[0]);
+    await expect(found).resolves.toEqual({ ...MOCK_USERS[0], interests: [] });
   });
 
   it('findUserByEmail() returns undefined when no user matches (case-sensitive)', async () => {
@@ -100,7 +100,7 @@ describe('MockApiService', () => {
     flushDb();
     await vi.advanceTimersByTimeAsync(500);
 
-    await expect(result).resolves.toEqual(MOCK_USERS[0]);
+    await expect(result).resolves.toEqual({ ...MOCK_USERS[0], interests: [] });
   });
 
   it('validateCredentials() returns null when the password does not match', async () => {

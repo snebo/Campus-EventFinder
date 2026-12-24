@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Router } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { Eye, EyeOff, GraduationCap, Info, LoaderCircle, LucideAngularModule, X } from 'lucide-angular';
 
 import { AuthError, AuthSession, SignupFormValue } from '../data-access/auth.models';
@@ -20,11 +20,10 @@ const EMAIL_IN_USE_ERROR: AuthError = {
 describe('SignupPageComponent', () => {
   let fixture: ComponentFixture<SignupPageComponent>;
   let authService: { signup: ReturnType<typeof vi.fn> };
-  let router: { navigate: ReturnType<typeof vi.fn> };
+  let router: Router;
 
   beforeEach(async () => {
     authService = { signup: vi.fn() };
-    router = { navigate: vi.fn().mockResolvedValue(true) };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -32,10 +31,13 @@ describe('SignupPageComponent', () => {
         LucideAngularModule.pick({ Eye, EyeOff, GraduationCap, Info, LoaderCircle, X }),
       ],
       providers: [
+        provideRouter([]),
         { provide: AuthService, useValue: authService },
-        { provide: Router, useValue: router },
       ],
     }).compileComponents();
+
+    router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
     fixture = TestBed.createComponent(SignupPageComponent);
     fixture.detectChanges();

@@ -43,7 +43,7 @@ describe('NavDrawerComponent', () => {
     expect(backdrop()).toBeNull();
   });
 
-  it('uses the default Home/Search/Schedule/Account links and renders one per entry when open', () => {
+  it('uses the default navigation links and renders one per entry when open', () => {
     open();
 
     expect(backdrop()).toBeTruthy();
@@ -51,8 +51,9 @@ describe('NavDrawerComponent', () => {
     expect(fixture.debugElement.query(By.css('button[aria-label="Close menu"]'))).toBeTruthy();
     expect(links().map((l) => l.query(By.css('a')).nativeElement.textContent.trim())).toEqual([
       'Home',
-      'Search',
-      'Schedule',
+      'Explore',
+      'Host Event',
+      'My Schedule',
       'Account',
     ]);
   });
@@ -64,7 +65,7 @@ describe('NavDrawerComponent', () => {
     const anchors = links().map((l) => l.query(By.css('a')).nativeElement as HTMLElement);
     const bold = anchors.filter((a) => a.classList.contains('font-semibold'));
     expect(bold.length).toBe(1);
-    expect(bold[0].textContent?.trim()).toBe('Search');
+    expect(bold[0].textContent?.trim()).toBe('Explore');
   });
 
   it('emits close when the close icon, backdrop, or a link is clicked', () => {

@@ -12,6 +12,8 @@ describe('getValidationErrorMessage', () => {
     const control = new FormControl('');
     control.setErrors({ required: true });
 
+    control.markAsTouched();
+
     expect(getValidationErrorMessage(control, 'Email')).toBe('Email is required');
   });
 
@@ -19,12 +21,16 @@ describe('getValidationErrorMessage', () => {
     const control = new FormControl('not-an-email');
     control.setErrors({ email: true });
 
+    control.markAsTouched();
+
     expect(getValidationErrorMessage(control, 'Email')).toBe('Enter a valid email address');
   });
 
   it('returns a minlength message with the actual required length substituted', () => {
     const control = new FormControl('ab');
     control.setErrors({ minlength: { requiredLength: 8, actualLength: 2 } });
+
+    control.markAsTouched();
 
     expect(getValidationErrorMessage(control, 'Password')).toBe('Password must be at least 8 characters');
   });
@@ -37,6 +43,8 @@ describe('getValidationErrorMessage', () => {
       minlength: { requiredLength: 8, actualLength: 0 },
     });
 
+    control.markAsTouched();
+
     expect(getValidationErrorMessage(control, 'Password')).toBe('Password is required');
   });
 
@@ -46,6 +54,8 @@ describe('getValidationErrorMessage', () => {
       email: true,
       minlength: { requiredLength: 8, actualLength: 1 },
     });
+
+    control.markAsTouched();
 
     expect(getValidationErrorMessage(control, 'Email')).toBe('Enter a valid email address');
   });

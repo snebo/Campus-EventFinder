@@ -1,9 +1,12 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { LoaderCircle, LucideAngularModule } from 'lucide-angular';
+import { LoaderCircle, LogOut, LucideAngularModule, Pencil, X } from 'lucide-angular';
 
 import { AuthService } from '../auth/data-access/auth.service';
+import { EventsService } from '../events/data-access/events.service';
 import { AccountPageComponent } from './account-page.component';
 
 const SESSION = {
@@ -15,7 +18,7 @@ describe('AccountPageComponent', () => {
   let fixture: ComponentFixture<AccountPageComponent>;
   let router: { navigate: ReturnType<typeof vi.fn> };
   let authService: {
-    getSession: ReturnType<typeof vi.fn>;
+    session: ReturnType<typeof signal<typeof SESSION | null>>;
     logout: ReturnType<typeof vi.fn>;
     updateProfile: ReturnType<typeof vi.fn>;
     updatePassword: ReturnType<typeof vi.fn>;
@@ -23,10 +26,14 @@ describe('AccountPageComponent', () => {
 
   async function setup(): Promise<void> {
     await TestBed.configureTestingModule({
-      imports: [AccountPageComponent, LucideAngularModule.pick({ LoaderCircle })],
+      imports: [AccountPageComponent, LucideAngularModule.pick({ LoaderCircle, LogOut, Pencil, X })],
       providers: [
         { provide: AuthService, useValue: authService },
         { provide: Router, useValue: router },
+        {
+          provide: EventsService,
+          useValue: { getCurrentActivitySummary: () => of({ attended: 0, saved: 0, rsvpd: 0 }) },
+        },
       ],
     }).compileComponents();
 
@@ -37,7 +44,7 @@ describe('AccountPageComponent', () => {
   beforeEach(() => {
     router = { navigate: vi.fn().mockResolvedValue(true) };
     authService = {
-      getSession: vi.fn().mockReturnValue(SESSION),
+      session: signal<typeof SESSION | null>(SESSION),
       logout: vi.fn(),
       updateProfile: vi.fn().mockResolvedValue(SESSION),
       updatePassword: vi.fn().mockResolvedValue(undefined),
@@ -63,14 +70,20 @@ describe('AccountPageComponent', () => {
   it('saves the edited personal information through AuthService', async () => {
     await setup();
 
-    fixture.componentInstance.fullName.set('Ada Eze-Okafor');
-    fixture.componentInstance.email.set('ada.okafor@unilag.edu.ng');
+    authService.updateProfile.mockResolvedValue({
+      ...SESSION,
+      user: { ...SESSION.user, fullName: 'Ada Eze-Okafor', email: 'ada.okafor@unilag.edu.ng' },
+    });
+    fixture.componentInstance['fullName'].set('Ada Eze-Okafor');
+    fixture.componentInstance['email'].set('ada.okafor@unilag.edu.ng');
 
-    await fixture.componentInstance.onSaveProfile();
+    await fixture.componentInstance['onSaveProfile']();
+    fixture.detectChanges();
 
     expect(authService.updateProfile).toHaveBeenCalledWith({
       fullName: 'Ada Eze-Okafor',
       email: 'ada.okafor@unilag.edu.ng',
+      department: 'Computer Engineering • 200lv • Unilag',
     });
     expect(
       (fixture.debugElement.query(By.css('[data-testid="account-full-name"]')).nativeElement as HTMLElement).textContent?.trim(),
@@ -83,11 +96,11 @@ describe('AccountPageComponent', () => {
   it('sends the password change to AuthService when the passwords match', async () => {
     await setup();
 
-    fixture.componentInstance.currentPassword.set('old-password');
-    fixture.componentInstance.newPassword.set('new-password');
-    fixture.componentInstance.confirmPassword.set('new-password');
+    fixture.componentInstance['currentPassword'].set('old-password');
+    fixture.componentInstance['newPassword'].set('new-password');
+    fixture.componentInstance['confirmPassword'].set('new-password');
 
-    await fixture.componentInstance.onUpdatePassword();
+    await fixture.componentInstance['onUpdatePassword']();
 
     expect(authService.updatePassword).toHaveBeenCalledWith({
       currentPassword: 'old-password',
@@ -98,11 +111,11 @@ describe('AccountPageComponent', () => {
   it('does not call AuthService when the password confirmation does not match', async () => {
     await setup();
 
-    fixture.componentInstance.currentPassword.set('old-password');
-    fixture.componentInstance.newPassword.set('new-password');
-    fixture.componentInstance.confirmPassword.set('different-password');
+    fixture.componentInstance['currentPassword'].set('old-password');
+    fixture.componentInstance['newPassword'].set('new-password');
+    fixture.componentInstance['confirmPassword'].set('different-password');
 
-    await fixture.componentInstance.onUpdatePassword();
+    await fixture.componentInstance['onUpdatePassword']();
 
     expect(authService.updatePassword).not.toHaveBeenCalled();
   });
@@ -122,7 +135,7 @@ describe('AccountPageComponent', () => {
   });
 
   it('renders a graceful fallback without throwing when there is no session', async () => {
-    authService.getSession.mockReturnValue(null);
+    authService.session.set(null);
     await setup();
 
     expect(fixture.debugElement.query(By.css('[data-testid="account-full-name"]'))).toBeNull();

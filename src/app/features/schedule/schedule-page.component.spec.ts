@@ -68,9 +68,9 @@ describe('SchedulePageComponent', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Your Schedule');
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Manage your activities here');
     expect(tabs().map((tab) => (tab.nativeElement as HTMLElement).textContent?.trim())).toEqual([
+      'ATTENDED',
       'RSVP',
       'SAVED',
-      'HISTORY',
     ]);
   });
 
@@ -91,7 +91,7 @@ describe('SchedulePageComponent', () => {
 
   it('switches to the saved tab and re-fetches', async () => {
     await setup();
-    tabs()[1].nativeElement.click();
+    tabs()[2].nativeElement.click();
     fixture.detectChanges();
 
     expect(eventsService.getScheduleEvents).toHaveBeenLastCalledWith('saved');

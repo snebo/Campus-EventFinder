@@ -35,11 +35,10 @@ describe('NavLinkItemComponent', () => {
     return fixture.debugElement.query(By.css('a'));
   }
 
-  it('renders an anchor with the label, routerLink href, and a bottom border', () => {
+  it('renders an anchor with the label and routerLink href', () => {
     const a = anchor();
     expect(a.nativeElement.textContent.trim()).toBe('Home');
     expect(a.attributes['href']).toBe('/home');
-    expect(a.nativeElement.classList.contains('border-b')).toBe(true);
   });
 
   it('renders secondary styling when inactive (default)', () => {

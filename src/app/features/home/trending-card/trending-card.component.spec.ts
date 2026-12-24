@@ -13,6 +13,7 @@ describe('TrendingCardComponent', () => {
 
     fixture = TestBed.createComponent(TrendingCardComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('event', { id: 'trnd-01', title: 'Jollof Festival', when: 'Today' });
     await fixture.whenStable();
   });
 

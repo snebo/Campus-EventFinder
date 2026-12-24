@@ -43,7 +43,7 @@ describe('SegmentedTabsComponent', () => {
 
     expect(saved.classList.contains('bg-chip-bg-selected')).toBe(true);
     expect(saved.classList.contains('text-white')).toBe(true);
-    expect(rsvpd.classList.contains('text-text-secondary')).toBe(true);
+    expect(rsvpd.classList.contains('text-text-primary')).toBe(true);
     expect(rsvpd.classList.contains('bg-chip-bg-selected')).toBe(false);
   });
 

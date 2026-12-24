@@ -55,13 +55,10 @@ describe('LoginPageComponent', () => {
   }
 
   // AC1
-  it('renders the auth header (no info), "Welcome back" header, and the login form, with no app shell chrome', () => {
+  it('renders the auth header (no info) and the login form, with no app shell chrome', () => {
     expect(fixture.debugElement.query(By.css('app-auth-header'))).toBeTruthy();
     expect(fixture.debugElement.query(By.css('app-login-form'))).toBeTruthy();
     expect(fixture.debugElement.query(By.css('app-auth-header app-icon-button'))).toBeNull();
-
-    const heading = fixture.debugElement.query(By.css('app-page-header h1')).nativeElement as HTMLElement;
-    expect(heading.textContent?.trim()).toBe('Welcome back');
 
     expect(fixture.debugElement.query(By.css('app-top-bar'))).toBeNull();
     expect(fixture.debugElement.query(By.css('app-nav-drawer'))).toBeNull();

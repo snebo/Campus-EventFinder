@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -34,6 +35,7 @@ describe('SignupFormComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SignupFormHostComponent, LucideAngularModule.pick({ Eye, EyeOff, LoaderCircle, X })],
+  providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SignupFormHostComponent);

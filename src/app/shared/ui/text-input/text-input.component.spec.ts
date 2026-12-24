@@ -85,7 +85,7 @@ describe('TextInputComponent', () => {
   });
 
   it('applies the default border when invalid is false', () => {
-    expect(inputEl().classList.contains('border-border-default')).toBe(true);
+    expect(inputEl().classList.contains('border-black-100')).toBe(true);
     expect(inputEl().classList.contains('border-border-error')).toBe(false);
   });
 
@@ -94,7 +94,7 @@ describe('TextInputComponent', () => {
     fixture.detectChanges();
 
     expect(inputEl().classList.contains('border-border-error')).toBe(true);
-    expect(inputEl().classList.contains('border-border-default')).toBe(false);
+    expect(inputEl().classList.contains('border-black-100')).toBe(false);
   });
 
   it('applies focus-ring and primary border on focus, and removes them on blur', () => {
@@ -109,7 +109,7 @@ describe('TextInputComponent', () => {
 
     expect(inputEl().classList.contains('border-primary')).toBe(false);
     expect(inputEl().classList.contains('shadow-focus-ring')).toBe(false);
-    expect(inputEl().classList.contains('border-border-default')).toBe(true);
+    expect(inputEl().classList.contains('border-black-100')).toBe(true);
   });
 
   it('emits blurred exactly once on blur', () => {

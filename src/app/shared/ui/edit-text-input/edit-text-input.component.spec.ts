@@ -1,3 +1,4 @@
+import { Pencil, LucideAngularModule } from 'lucide-angular';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditTextInputComponent } from './edit-text-input.component';
@@ -8,11 +9,12 @@ describe('EditTextInputComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EditTextInputComponent],
+      imports: [EditTextInputComponent, LucideAngularModule.pick({ Pencil })],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EditTextInputComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('label', 'Full name');
     await fixture.whenStable();
   });
 

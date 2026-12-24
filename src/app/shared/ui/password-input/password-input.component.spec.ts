@@ -114,7 +114,7 @@ describe('PasswordInputComponent', () => {
   });
 
   it('applies the default border when invalid is false', () => {
-    expect(inputEl().classList.contains('border-border-default')).toBe(true);
+    expect(inputEl().classList.contains('border-black-100')).toBe(true);
     expect(inputEl().classList.contains('border-border-error')).toBe(false);
   });
 

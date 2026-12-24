@@ -38,6 +38,7 @@ const TRENDING: TrendingDetails[] = [
     dateLabel: 'JAN 20',
     location: 'J.F. Ade Ajayi Auditorium',
     attendeeLabel: '500+ Going',
+    when: 'JAN 20',
   },
 ];
 

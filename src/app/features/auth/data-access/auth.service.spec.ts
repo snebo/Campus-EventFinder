@@ -75,7 +75,7 @@ describe('AuthService', () => {
 
       expect(mockApi.validateCredentials).toHaveBeenCalledWith(VALID_USER.email, VALID_USER.password);
       expect(session).toEqual<AuthSession>({
-        user: { id: VALID_USER.id, fullName: VALID_USER.fullName, email: VALID_USER.email },
+        user: { id: VALID_USER.id, fullName: VALID_USER.fullName, email: VALID_USER.email, interests: [] },
         token: VALID_USER.token,
       });
       expect(JSON.parse(window.localStorage.getItem(SESSION_KEY)!)).toEqual(session);
@@ -118,7 +118,7 @@ describe('AuthService', () => {
         password: newUser.password,
       });
       expect(session).toEqual<AuthSession>({
-        user: { id: newUser.id, fullName: newUser.fullName, email: newUser.email },
+        user: { id: newUser.id, fullName: newUser.fullName, email: newUser.email, interests: [] },
         token: newUser.token,
       });
       expect(JSON.parse(window.localStorage.getItem(SESSION_KEY)!)).toEqual(session);

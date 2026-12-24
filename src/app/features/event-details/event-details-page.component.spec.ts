@@ -145,7 +145,7 @@ describe('EventDetailsPageComponent', () => {
     await setup(EVENT);
     eventsService.toggleBookmark.mockImplementation(() => (current = { ...current!, isBookmarked: true }));
 
-    const saveButton = fixture.debugElement.queryAll(By.css('app-button button')).find((btn) =>
+    const saveButton = fixture.debugElement.queryAll(By.css('button')).find((btn) =>
       (btn.nativeElement as HTMLElement).textContent?.includes('Save Event'),
     );
     (saveButton!.nativeElement as HTMLElement).click();
