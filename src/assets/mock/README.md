@@ -10,7 +10,7 @@ resets on a full page reload.
 
 | Email | Password | Use for |
 | --- | --- | --- |
-| `ada.eze@unilag.edu.ng` | `Password123` | **Valid login** — Sign In success path |
+| `example@mail.com` | `Password` | **Valid login** — Sign In success path |
 | `tunde.bakare@unilag.edu.ng` | `Password123` | **Existing account** — Sign Up "email already in use" error path |
 
 ## Events fixtures
