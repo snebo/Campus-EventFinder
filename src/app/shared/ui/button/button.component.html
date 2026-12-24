@@ -1,4 +1,4 @@
-<button [type]="type()" [disabled]="isDisabled()" [class]="buttonClasses()" (click)="onClick()" [routerLink]="routerLink()">
+<button [type]="type()" [disabled]="isDisabled()" [class]="buttonClasses()" (click)="onClick()">
   @if (loading()) {
     <span class="animate-spin" data-testid="button-spinner">
       <lucide-icon name="LoaderCircle" [size]="20" />

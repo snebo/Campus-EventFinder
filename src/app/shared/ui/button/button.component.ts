@@ -1,6 +1,6 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
-import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline';
 export type ButtonHtmlType = 'button' | 'submit';
@@ -16,11 +16,13 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 
 @Component({
   selector: 'app-button',
-  imports: [LucideAngularModule, RouterLink],
+  imports: [LucideAngularModule],
   templateUrl: './button.component.html',
   styleUrl: './button.component.scss',
 })
 export class ButtonComponent {
+  private readonly router = inject(Router);
+
   label = input.required<string>();
   variant = input<ButtonVariant>('primary');
   disabled = input<boolean>(false);
@@ -54,5 +56,11 @@ export class ButtonComponent {
       return;
     }
     this.clicked.emit();
+
+    // Navigating here rather than with [routerLink] leaves type="submit" clicks untouched.
+    const link = this.routerLink();
+    if (link) {
+      void this.router.navigateByUrl(link);
+    }
   }
 }
