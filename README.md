@@ -49,6 +49,7 @@ Angular 22, TypeScript, RxJS, Tailwind CSS 4, Lucide icons. Deployed on Vercel.
 ```bash
 npm install
 npm start          # http://localhost:4200
+npm test           # unit tests
 npm run build      # production build in dist/EventFindr/browser
 ```
 
