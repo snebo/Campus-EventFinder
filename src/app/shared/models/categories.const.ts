@@ -8,7 +8,18 @@ export const EVENT_CATEGORIES: { value: EventCategory | string; label: string }[
   { value: 'academic', label: 'ACADEMIC' },
 ];
 
-export type EventCategory = 'tech' | 'music' | 'sports' | 'business' | 'arts' | 'other';
+export type EventCategory =
+  | 'entertainment'
+  | 'sports'
+  | 'professional'
+  | 'cultural'
+  | 'food'
+  | 'academic'
+  | 'tech'
+  | 'music'
+  | 'business'
+  | 'arts'
+  | 'other';
 
 export interface Category {
   value: EventCategory | string;
