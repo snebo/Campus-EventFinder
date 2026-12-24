@@ -1,71 +1,55 @@
 # EventFindr
 
-A campus event finder built with Angular. It runs entirely on mock data, so there is no backend to set up.
+Discover, RSVP to and host events around campus (UNILAG, Akoka). Built with Angular as a mobile-first web app, running entirely on mock data.
 
-## Demo account
+**[Try the live demo](https://campus-eventfinder.vercel.app)**
 
 | Email | Password |
 | --- | --- |
 | `example@mail.com` | `Password` |
 
-Changes are kept in memory and reset when the page reloads.
+This is a demo account. Changes are kept in memory and reset when the page reloads.
 
-## Development
+## Features
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.9.
+- **Home feed** with trending and upcoming events and quick filters
+- **Search** by keyword, date, location and category
+- **Event pages** with details, registration status and related events
+- **RSVP and save** events, then track them under Attended, RSVP and Saved
+- **Host an event** with form validation, cover image upload and an unsaved-changes warning
+- **Account** page to edit your profile, interests and password
+- **Sign up and sign in**, with protected routes
 
-### Development server
+## Screenshots
 
-To start a local development server, run:
+| Sign in | Home | Search | Event details |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/login.png" width="200" alt="Sign in page"> | <img src="docs/screenshots/home.png" width="200" alt="Home feed"> | <img src="docs/screenshots/search.png" width="200" alt="Search with filters"> | <img src="docs/screenshots/event-details.png" width="200" alt="Event details"> |
 
-```bash
-ng serve
-```
+| Schedule | Host an event | Account |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/schedule.png" width="200" alt="Your schedule"> | <img src="docs/screenshots/create-event.png" width="200" alt="Create event form"> | <img src="docs/screenshots/account.png" width="200" alt="Account page"> |
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Event cover photos are replaced with colour placeholders in these screenshots.
 
-## Code scaffolding
+## Not built yet
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- Google sign-in
+- Password reset emails (the screen is there, nothing is sent)
+- Add to calendar and share buttons
+- Maps, which need a Google Static Maps API key in `src/environments/environment.ts`
+- A real backend
 
-```bash
-ng generate component component-name
-```
+## Tech stack
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Angular 22, TypeScript, RxJS, Tailwind CSS 4, Lucide icons. Deployed on Vercel.
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Run it locally
 
 ```bash
-ng test
+npm install
+npm start          # http://localhost:4200
+npm run build      # production build in dist/EventFindr/browser
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The mock data lives in [`src/assets/mock`](src/assets/mock).
